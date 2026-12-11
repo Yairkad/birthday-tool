@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ימי הולדת עבריים למתנדבים</title>
+<meta name="claude:search" content="כלי שממיר תאריכי לידה לועזיים מקובץ מתנדבים לתאריך עברי ומציג מי חוגג יום הולדת עברי בשבועיים הקרובים. לכל חוגג מוצגת ברכה מוכנה, מותאמת למגדר ולגיל, שאפשר להחליף, להעתיק או לשלוח בוואטסאפ. נראה כמו לוח שנה עברי עם דפים תלושים. Hebrew birthday reminder, Gregorian to Hebrew date converter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, practical, a small branch tool
+   IDEA: a Hebrew tear-off wall calendar; each upcoming birthday is a torn page
+   PICTURE: row of calendar pages with big Hebrew day letters, greeting beside each
+   COLOUR and TYPE: paper white, calendar red, plum ink, saffron accent; Secular One + Assistant
+   LAYOUT: modest title, upload bar, birthday pages, then mapping, all-volunteers table, templates */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1b161e);--card:light-dark(#ffffff,#26202b);--ink:light-dark(#2b2233,#f3ecf4);--mute:light-dark(#6f6476,#b3a8b8);--red:light-dark(#c8402a,#ef6b52);--sun:#f2b134;--line:light-dark(#eadfd3,#3a3140)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
+h1,h2{font-family:"Secular One",Assistant,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:12px}
+.top{background:var(--red);color:#fff}.top .band{padding-bottom:28px}
+.top p{margin:8px 0 0;max-width:62ch;opacity:.92}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+button,.btn,select{font:600 16px Assistant,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top .btn{background:#fff;color:#8f2a19;border-color:#fff}.top select{background:transparent;color:#fff;border-color:#ffffff88}.top select option{color:#000}
+.drop{border:2px dashed #ffffffaa;border-radius:12px;padding:10px 16px;flex:1 1 260px}
+.drop.on{background:#ffffff22}
+.note{font-size:14px;color:var(--mute)}.top .note{color:#fff;opacity:.85}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.page{display:grid;grid-template-columns:128px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #2b22331a}
+.cal{background:var(--bg);border-inline-start:1px dashed var(--line);text-align:center;display:flex;flex-direction:column}
+.cal .wd{background:var(--red);color:#fff;font-weight:700;padding:6px 4px;font-size:14px}
+.cal .hd{font:400 52px/1 "Secular One",sans-serif;color:var(--red);padding:14px 4px 2px}
+.cal .hm{font-weight:700}.cal .gd{font-size:14px;color:var(--mute);margin-top:auto;padding:8px 4px}
+.page.today .cal .wd{background:var(--sun);color:#2b2233}
+.body{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.who{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.who b{font-size:20px}
+.when{font-size:14px;color:var(--mute);white-space:nowrap}.page.today .when{color:var(--red);font-weight:700}
+.msg{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button,.acts .btn{min-height:40px;padding:6px 12px;font-size:15px}
+.pri{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.sex{display:inline-flex;gap:4px;align-items:center;font-size:14px;color:var(--mute)}.sex button{min-height:32px;padding:2px 10px;font-size:14px}.sex button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-bottom:14px}
+.map label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+table{border-collapse:collapse;width:100%;margin-bottom:14px}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}
+input[type=search]{font:16px Assistant,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,320px);margin-bottom:8px}
+textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.err{color:var(--red);font-weight:700}
+@media(max-width:600px){.page{grid-template-columns:96px minmax(0,1fr)}.cal .hd{font-size:40px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="band">
+  <h1>ימי הולדת עבריים למתנדבים</h1>
+  <p>מעלים את קובץ המתנדבים שמיוצא מעוגן (Excel או CSV). הכלי ממיר כל תאריך לידה לתאריך עברי, מציג מי חוגג בקרוב, ומכין ברכה לכל חוגג.</p>
+  <div class="bar">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+      <span class="btn">בחירת קובץ</span>
+      <span id="fname" class="note">או גרירת הקובץ לכאן</span>
+    </label>
+    <select id="win" aria-label="טווח ימים">
+      <option value="7">7 ימים קדימה</option>
+      <option value="14" selected>14 ימים קדימה</option>
+      <option value="30">30 ימים קדימה</option>
+    </select>
+  </div>
+  <p class="note">הקובץ נקרא רק בדפדפן שלך ולא נשלח לשום מקום.</p>
+</div></header>
+
+<main class="band">
+  <h2 id="head">חוגגים בקרוב</h2>
+  <p id="sample" class="note">מוצגים נתוני דוגמה. העלה את הקובץ מעוגן כדי לראות את המתנדבים שלך.</p>
+  <div id="pages"></div>
+
+  <details id="mapBox">
+    <summary>עמודות בקובץ</summary>
+    <p class="note" id="mapNote">הכלי מזהה את העמודות לבד לפי הכותרות. אם הזיהוי שגוי, אפשר לתקן כאן.</p>
+    <div class="map" id="map"></div>
+  </details>
+
+  <details>
+    <summary>כל המתנדבים והתאריך העברי שלהם</summary>
+    <input type="search" id="q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם">
+    <div class="scroll"><table class="stack"><thead><tr><th>שם</th><th>תאריך לידה</th><th>תאריך עברי</th><th>יום ההולדת העברי הבא</th><th>גיל</th></tr></thead><tbody id="all"></tbody></table></div>
+  </details>
+
+  <details>
+    <summary>נוסחי הברכות</summary>
+    <p class="note">כל נוסח בפסקה נפרדת, עם שורה ריקה ביניהם. אפשר להשתמש ב: {שם} {גיל} {תאריך}. נוסח עם {גיל} ייבחר רק כשהגיל ידוע. השינויים נשמרים בדפדפן הזה.</p>
+    <div class="tpl">
+      <label>לגבר<textarea id="tm"></textarea></label>
+      <label>לאישה<textarea id="tf"></textarea></label>
+    </div>
+    <p><button id="tsave" class="pri">שמירת הנוסחים</button> <button id="treset">חזרה לנוסחים המקוריים</button></p>
+  </details>
+  <p class="note">התאריך העברי מחושב לפי לידה לפני השקיעה. מי שנולד בחודש אדר חוגג בשנה מעוברת באדר ב׳, ומי שנולד ב־ל׳ בחודש שבו השנה יש רק 29 ימים חוגג בא׳ בחודש הבא.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- Hebrew calendar ---------- */
+const HF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const HM={Tishri:'תשרי',Heshvan:'חשוון',Kislev:'כסלו',Tevet:'טבת',Shevat:'שבט',Adar:'אדר','Adar I':'אדר א׳','Adar II':'אדר ב׳',Nisan:'ניסן',Iyar:'אייר',Sivan:'סיוון',Tamuz:'תמוז',Av:'אב',Elul:'אלול'};
+const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const hc=new Map();
+function heb(n){let h=hc.get(n);if(!h){const p={};for(const x of HF.formatToParts(new Date(n*864e5)))p[x.type]=x.value;h={d:+p.day,m:p.month,y:parseInt(p.year)};hc.set(n,h)}return h}
+const leap=y=>(7*y+1)%19<7;
+function mapMonth(m,L){if(m==='Adar'||m==='Adar II')return L?'Adar II':'Adar';if(m==='Adar I')return L?'Adar I':'Adar';return m}
+function hits(b,n){const t=heb(n),mm=mapMonth(b.m,leap(t.y));if(t.m===mm&&t.d===b.d)return true;if(b.d===30&&t.d===1){const p=heb(n-1);if(p.m===mm&&p.d===29)return true}return false}
+function gem(n){const H=['','ק','ר','ש','ת'],T=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],O=['','א','ב','ג','ד','ה','ו','ז','ח','ט'];let s='';n%=1000;while(n>=400){s+='ת';n-=400}if(n>=100){s+=H[Math.floor(n/100)];n%=100}if(n===15)s+='טו';else if(n===16)s+='טז';else s+=T[Math.floor(n/10)]+O[n%10];return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'}
+const hText=(h,yr)=>gem(h.d)+' ב'+HM[h.m]+(yr?' '+gem(h.y):'');
+const gText=(n,yr)=>{const d=new Date(n*864e5);return d.getUTCDate()+'.'+(d.getUTCMonth()+1)+(yr?'.'+d.getUTCFullYear():'')};
+const now=new Date(),TODAY=Math.round(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+
+/* ---------- parsing ---------- */
+function parseDate(v){
+  if(v==null||v==='')return null;
+  if(typeof v==='number'){if(v>1000&&v<80000)return Math.round(v)-25569;return null}
+  const s=String(v).trim();let m;
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return dn(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/)){let y=+m[3];if(y<100)y+=y>(now.getFullYear()%100)?1900:2000;return dn(y,+m[2],+m[1])}
+  return null}
+function dn(y,mo,d){if(mo<1||mo>12||d<1||d>31||y<1900)return null;const t=Date.UTC(y,mo-1,d);const x=new Date(t);if(x.getUTCDate()!==d)return null;return t/864e5}
+function parseSex(v){const s=String(v??'').trim().toLowerCase();if(!s)return '';if(/^(ז|זכר|m|male|גבר)/.test(s))return 'm';if(/^(נ|נקבה|f|female|אישה)/.test(s))return 'f';return ''}
+
+const FIELDS=[['first','שם פרטי',/שם\s*פרטי|first/i],['last','שם משפחה (לא חובה)',/משפחה|last/i],['full','שם מלא (אם אין שם פרטי)',/שם\s*מלא|full|^שם$|^name$|איש קשר/i],['birth','תאריך לידה',/לידה|birth|dob/i],['sex','מגדר (לא חובה)',/מגדר|^מין$|gender|sex/i]];
+let rows=[],headers=[],map={},people=[],isSample=true;
+
+function guess(){map={};const saved=JSON.parse(ls.get('bt-map')||'{}');for(const [k,,re] of FIELDS){const s=saved[k];if(s&&headers.includes(s)){map[k]=s;continue}map[k]=headers.find(h=>re.test(h))||''}}
+function renderMap(){
+  $('map').innerHTML=FIELDS.map(([k,l])=>`<label>${l}<select data-k="${k}"><option value="">—</option>${headers.map(h=>`<option ${map[k]===h?'selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('');
+}
+$('map').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;map[k]=e.target.value;ls.set('bt-map',JSON.stringify(map));build()});
+
+function build(){
+  const sexSaved=JSON.parse(ls.get('bt-sex')||'{}');
+  let bad=0;
+  people=rows.map((r,i)=>{
+    const first=String(r[map.first]??'').trim(),last=String(r[map.last]??'').trim(),full=String(r[map.full]??'').trim();
+    const name=first||full.split(/\s+/)[0]||'',display=first?(first+(last?' '+last:'')):full;
+    const bn=parseDate(r[map.birth]);
+    if(!display)return null;
+    if(bn==null){if(String(r[map.birth]??'').trim())bad++;return null}
+    const h=heb(bn);let next=null;
+    for(let n=TODAY;n<TODAY+400;n++)if(hits(h,n)){next=n;break}
+    const key=display+'|'+bn;
+    return {key,name,display,bn,h,next,age:next!=null?heb(next).y-h.y:null,sex:parseSex(r[map.sex])||sexSaved[key]||'',sexKnown:!!parseSex(r[map.sex]),pick:hash(key)};
+  }).filter(Boolean).sort((a,b)=>a.next-b.next);
+  const miss=['birth'].filter(k=>!map[k]).concat(!map.first&&!map.full?['name']:[]);
+  $('mapNote').innerHTML=miss.length?`<span class="err">לא נמצאה עמודה של ${miss.map(m=>m==='birth'?'תאריך לידה':'שם').join(' ו')}. בחר אותה כאן.</span>`:'הכלי מזהה את העמודות לבד לפי הכותרות. אם הזיהוי שגוי, אפשר לתקן כאן.'+(bad?` <span class="err">${bad} שורות עם תאריך לא מזוהה דולגו.</span>`:'');
+  if(miss.length&&!isSample)$('mapBox').open=true;
+  render();
+}
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+
+/* ---------- greetings ---------- */
+const DEF={m:`מזל טוב {שם}! 🎉
+ביום הולדתך, {תאריך}, כל צוות ידידים בית שמש מאחל לך שנה של בריאות, שמחה והצלחה. תודה על כל הפעמים שיצאת לעזור. אתה אחד שאפשר לסמוך עליו! 💙
+
+{שם}, יום הולדת שמח! 🎂
+מאחלים לך שנה שבה תמיד יהיה מי שיעצור בשבילך בצד הדרך, כמו שאתה עוצר בשביל אחרים.
+באהבה, ידידים בית שמש
+
+לכבוד יום הולדתך ה־{גיל}, {שם}, מזל טוב! 🥳
+שתזכה לשנה מלאה בברכה, בריאות ונחת, ותמשיך להיות שליח טוב כמו שאתה.
+ידידים בית שמש
+
+מזל טוב {שם} 🎈
+עד מאה ועשרים בשמחה ובבריאות! תודה על המסירות וההתנדבות. זכות שאתה איתנו.
+סניף ידידים בית שמש
+
+יום הולדת שמח {שם}! 🎉
+שהשנה הזו תביא לך רק דרכים פתוחות, צמיגים מלאים ומצברים טעונים 😉
+מאחלים מכל הלב, ידידים בית שמש
+
+{שם} היקר, מזל טוב ליום הולדתך ה־{גיל}! 🎂
+שיתמלאו כל משאלות ליבך לטובה. אוהבים ומעריכים,
+צוות ידידים בית שמש`,
+f:`מזל טוב {שם}! 🎉
+ביום הולדתך, {תאריך}, כל צוות ידידים בית שמש מאחל לך שנה של בריאות, שמחה והצלחה. תודה על כל הפעמים שיצאת לעזור. את אחת שאפשר לסמוך עליה! 💙
+
+{שם}, יום הולדת שמח! 🎂
+מאחלים לך שנה שבה תמיד יהיה מי שיעצור בשבילך בצד הדרך, כמו שאת עוצרת בשביל אחרים.
+באהבה, ידידים בית שמש
+
+לכבוד יום הולדתך ה־{גיל}, {שם}, מזל טוב! 🥳
+שתזכי לשנה מלאה בברכה, בריאות ונחת, ותמשיכי להיות שליחה טובה כמו שאת.
+ידידים בית שמש
+
+מזל טוב {שם} 🎈
+עד מאה ועשרים בשמחה ובבריאות! תודה על המסירות וההתנדבות. זכות שאת איתנו.
+סניף ידידים בית שמש
+
+יום הולדת שמח {שם}! 🎉
+שהשנה הזו תביא לך רק דרכים פתוחות, צמיגים מלאים ומצברים טעונים 😉
+מאחלים מכל הלב, ידידים בית שמש
+
+{שם} היקרה, מזל טוב ליום הולדתך ה־{גיל}! 🎂
+שיתמלאו כל משאלות ליבך לטובה. אוהבים ומעריכים,
+צוות ידידים בית שמש`};
+let T={m:ls.get('bt-tm')||DEF.m,f:ls.get('bt-tf')||DEF.f};
+const split=s=>s.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+function greet(p){
+  const pool=split(T[p.sex||'m']).filter(t=>p.age!=null&&p.age>0||!t.includes('{גיל}'));
+  if(!pool.length)return '';
+  const t=pool[p.pick%pool.length];
+  return t.replaceAll('{שם}',p.name).replaceAll('{גיל}',p.age).replaceAll('{תאריך}',hText(heb(p.next)));
+}
+function fillTpl(){$('tm').value=T.m;$('tf').value=T.f}
+$('tsave').onclick=()=>{T={m:$('tm').value,f:$('tf').value};ls.set('bt-tm',T.m);ls.set('bt-tf',T.f);render();toast('הנוסחים נשמרו')};
+$('treset').onclick=()=>{T={...DEF};ls.set('bt-tm',T.m);ls.set('bt-tf',T.f);fillTpl();render();toast('חזרנו לנוסחים המקוריים')};
+
+/* ---------- render ---------- */
+function render(){
+  const W=+$('win').value,up=people.filter(p=>p.next!=null&&p.next-TODAY<W);
+  $('head').textContent=`חוגגים ב־${W} הימים הקרובים`+(up.length?` (${up.length})`:'');
+  $('sample').hidden=!isSample;
+  $('pages').innerHTML=up.length?up.map((p,i)=>{
+    const d=p.next-TODAY,h=heb(p.next),dw=new Date(p.next*864e5).getUTCDay();
+    const when=d===0?'היום!':d===1?'מחר':`בעוד ${d} ימים`;
+    const sex=p.sexKnown?'':`<span class="sex">מגדר: <button data-sex="m" data-i="${i}" aria-pressed="${p.sex==='m'}">זכר</button><button data-sex="f" data-i="${i}" aria-pressed="${p.sex==='f'}">נקבה</button></span>`;
+    return `<article class="page${d===0?' today':''}">
+      <div class="cal"><div class="wd">יום ${WD[dw]}</div><div class="hd">${gem(h.d)}</div><div class="hm">${HM[h.m]}</div><div class="gd">${gText(p.next,true)}</div></div>
+      <div class="body">
+        <div class="who"><b>${esc(p.display)}</b><span class="when">${when}${p.age>0?' · גיל '+p.age:''}</span>${sex}</div>
+        <p class="msg">${esc(greet(p))}</p>
+        <div class="acts"><button class="pri" data-copy="${i}">העתקת הברכה</button><button data-other="${i}">ברכה אחרת</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(greet(p))}">שליחה בוואטסאפ</a></div>
+      </div></article>`}).join(''):`<div class="empty">${people.length?`אין ימי הולדת עבריים ב־${W} הימים הקרובים.`:'עדיין אין מתנדבים להצגה. העלה קובץ מעוגן.'}</div>`;
+  $('pages')._up=up;
+  renderAll();
+}
+function renderAll(){
+  const q=$('q').value.trim();
+  $('all').innerHTML=people.filter(p=>!q||p.display.includes(q)).map(p=>`<tr><td>${esc(p.display)}</td><td>${gText(p.bn,true)}</td><td>${hText(p.h,true)}</td><td>${p.next!=null?hText(heb(p.next))+' ('+gText(p.next,true)+')':''}</td><td>${p.age??''}</td></tr>`).join('');
+}
+$('q').addEventListener('input',renderAll);
+$('win').addEventListener('change',render);
+$('pages').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const up=$('pages')._up;
+  if(b.dataset.other){const p=up[b.dataset.other];p.pick++;render()}
+  else if(b.dataset.sex){const p=up[b.dataset.i];p.sex=b.dataset.sex;const s=JSON.parse(ls.get('bt-sex')||'{}');s[p.key]=p.sex;ls.set('bt-sex',JSON.stringify(s));render()}
+  else if(b.dataset.copy){const t=greet(up[b.dataset.copy]);try{await navigator.clipboard.writeText(t);toast('הברכה הועתקה')}catch(err){toast('לא ניתן להעתיק אוטומטית. סמן את הטקסט והעתק ידנית.')}}
+});
+let tt;function toast(s){const el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------- file loading ---------- */
+async function load(file){
+  $('fname').textContent=file.name;
+  try{
+    if(!window.XLSX)throw new Error('ספריית קריאת הקבצים לא נטענה. בדוק חיבור לאינטרנט ורענן.');
+    let wb;
+    if(/\.csv$/i.test(file.name)){
+      const buf=await file.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);
+      if(txt.includes(String.fromCharCode(0xFFFD)))txt=new TextDecoder('windows-1255').decode(buf);
+      wb=XLSX.read(txt.replace(String.fromCharCode(0xFEFF),''),{type:'string',raw:true});
+    }else wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    const sh=wb.Sheets[wb.SheetNames[0]];
+    const data=XLSX.utils.sheet_to_json(sh,{raw:true,defval:''});
+    if(!data.length)throw new Error('הקובץ ריק.');
+    rows=data;headers=Object.keys(data[0]);isSample=false;
+    guess();renderMap();build();
+    toast(`נטענו ${people.length} מתנדבים`);
+  }catch(err){$('fname').innerHTML=`<span class="err">${esc(err.message||'שגיאה בקריאת הקובץ')}</span>`}
+}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(f)});
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===document.documentElement)dz.classList.remove('on')}));
+document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+
+/* ---------- sample data: birthdays placed in the coming days ---------- */
+function sample(){
+  const S=[['יוסי','כהן','ז',2,41],['מיכל','לוי','נ',0,29],['אברהם','פרידמן','ז',5,56],['נועה','בן דוד','נ',9,35],['דוד','אוחיון','ז',12,23],['שרה','גולדברג','נ',40,47]];
+  rows=S.map(([f,l,s,off,age])=>{const h=heb(TODAY+off);let n=TODAY+off-Math.round(age*365.25)-15;while(!(heb(n).m===h.m&&heb(n).d===h.d))n++;const d=new Date(n*864e5);return {'שם פרטי':f,'שם משפחה':l,'מגדר':s,'תאריך לידה':`${d.getUTCDate()}/${d.getUTCMonth()+1}/${d.getUTCFullYear()}`}});
+  headers=Object.keys(rows[0]);map={first:'שם פרטי',last:'שם משפחה',full:'',birth:'תאריך לידה',sex:'מגדר'};
+}
+fillTpl();sample();renderMap();build();
+}
+</script>
+</body>
+</html>
