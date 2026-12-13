@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ימי הולדת">
 <title>ימי הולדת עבריים למתנדבים</title>
-<meta name="claude:search" content="כלי שממיר תאריכי לידה לועזיים מקובץ מתנדבים לתאריך עברי ומציג מי חוגג יום הולדת עברי בשבועיים הקרובים. ההודעה לבוט המודעות ורשימת החוגגים לשיתוף בוואטסאפ נבנות אוטומטית. לכל חוגג מוצגת ברכה מוכנה, מותאמת למגדר ולגיל, שאפשר להחליף, להעתיק או לשלוח בוואטסאפ. נראה כמו לוח שנה עברי עם דפים תלושים. Hebrew birthday reminder, Gregorian to Hebrew date converter.">
+<meta name="claude:search" content="כלי שממיר תאריכי לידה לועזיים מקובץ מתנדבים לתאריך עברי ומציג מי חוגג יום הולדת עברי בשבועיים הקרובים. ההודעה לבוט המודעות ורשימת החוגגים לשיתוף בוואטסאפ נבנות אוטומטית. מסמנים מי מקבל מודעה, ומקבלים ברכה קצרה מתחלפת לשליחה בקבוצה עם תיוג. נראה כמו לוח שנה עברי עם דפים תלושים. Hebrew birthday reminder, Gregorian to Hebrew date converter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,7 @@
    LAYOUT: modest title, upload bar, birthday pages, then mapping, all-volunteers table, templates */
 :root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1b161e);--card:light-dark(#ffffff,#26202b);--ink:light-dark(#2b2233,#f3ecf4);--mute:light-dark(#6f6476,#b3a8b8);--red:light-dark(#c8402a,#ef6b52);--sun:#f2b134;--line:light-dark(#eadfd3,#3a3140)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
 h1,h2{font-family:"Secular One",Assistant,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
@@ -36,7 +36,9 @@ button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visi
 .drop{border:2px dashed #ffffffaa;border-radius:12px;padding:10px 16px;flex:1 1 260px}
 .drop.on{background:#ffffff22}
 .note{font-size:14px;color:var(--mute)}.top .note{color:#fff;opacity:.85}
-#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.body{gap:4px!important}
+.page.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}.pick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}.pick input{width:22px;height:22px;accent-color:var(--red)}
 .page{display:grid;grid-template-columns:128px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #2b22331a}
 .cal{background:var(--bg);border-inline-start:1px dashed var(--line);text-align:center;display:flex;flex-direction:column}
 .cal .wd{background:var(--red);color:#fff;font-weight:700;padding:6px 4px;font-size:14px}
@@ -63,9 +65,10 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 .err{color:var(--red);font-weight:700}
 .paste{background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}.paste label{font-size:14px;font-weight:600}.paste textarea{min-height:160px}.paste .acts{display:flex;gap:8px}
 .share{background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;min-height:40px;justify-content:center}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
 .share pre{margin:0;white-space:pre-wrap;font:16px/1.5 Assistant,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
+.aud{display:flex;flex-wrap:wrap;gap:6px}.aud button{min-height:36px;padding:4px 12px;font-size:15px}.aud button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .msgbox{display:flex;flex-direction:column;gap:8px}.msgbox+.msgbox{border-top:1px dashed var(--line);padding-top:10px}.msgbox h3{margin:0;font-size:15px;color:var(--mute)}
 .share .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.share .acts>*{justify-content:center}
 .inc{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}.inc input{width:18px;height:18px;accent-color:var(--red)}
@@ -73,7 +76,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
  .top .band{padding:calc(14px + env(safe-area-inset-top)) 14px 14px}h1{font-size:27px}.top p{font-size:15px}.bar{margin-top:12px;gap:8px}
  .drop{padding:6px 8px;flex-basis:100%}#win{flex:1}
  main.band{padding:16px 12px calc(28px + env(safe-area-inset-bottom))}h2{font-size:21px}
- .page{grid-template-columns:78px minmax(0,1fr)}.cal .hd{font-size:36px;padding-top:10px}.cal .hm{font-size:15px}.cal .wd,.cal .gd{font-size:13px}
+ .page{grid-template-columns:78px minmax(0,1fr)}.cal .hd{font-size:30px;padding-top:6px}.cal .hm{font-size:15px}.cal .wd,.cal .gd{font-size:13px}
  .body{padding:10px 12px}.who b{font-size:18px}
  .page .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.page .acts>*{justify-content:center;padding:6px 4px;font-size:14px}
  details{padding:2px 12px}
@@ -88,7 +91,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 <body>
 <header class="top"><div class="band">
   <h1>ימי הולדת עבריים למתנדבים</h1>
-  <p id="intro">מעלים את קובץ המתנדבים שמיוצא מעוגן (Excel או CSV). הכלי ממיר כל תאריך לידה לתאריך עברי, מציג מי חוגג בקרוב, ומכין ברכה לכל חוגג.</p>
+  <p id="intro">מעלים את קובץ המתנדבים שמיוצא מעוגן (Excel או CSV). הכלי ממיר כל תאריך לידה לתאריך עברי, מציג מי חוגג בקרוב, ומכין בקשה לבוט, ברכה קצרה ורשימה לשיתוף.</p>
   <div class="bar">
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
@@ -115,7 +118,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
   <h2 id="head">חוגגים בקרוב</h2>
   <p id="sample" class="note">מוצגים נתוני דוגמה. העלה את הקובץ מעוגן כדי לראות את המתנדבים שלך.</p>
   <section class="share" id="share" hidden>
-    <div class="seg"><button data-mode="bot" aria-pressed="true">הודעה לבוט</button><button data-mode="list" aria-pressed="false">רשימה לשיתוף</button></div>
+    <div class="seg"><button data-mode="bot" aria-pressed="true">לבוט</button><button data-mode="greet" aria-pressed="false">ברכה</button><button data-mode="list" aria-pressed="false">רשימה</button></div>
     <div id="msgs"></div>
   </section>
   <div id="pages"></div>
@@ -134,10 +137,11 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 
   <details>
     <summary>נוסחי הברכות</summary>
-    <p class="note">כל נוסח בפסקה נפרדת, עם שורה ריקה ביניהם. אפשר להשתמש ב: {שם} {גיל} {תאריך}. נוסח עם {גיל} ייבחר רק כשהגיל ידוע. השינויים נשמרים בדפדפן הזה.</p>
+    <p class="note">כל נוסח בפסקה נפרדת, עם שורה ריקה ביניהם. במקום ה־@ מתייגים בוואטסאפ. השינויים נשמרים בטלפון הזה.</p>
     <div class="tpl">
-      <label>לגבר<textarea id="tm"></textarea></label>
-      <label>לאישה<textarea id="tf"></textarea></label>
+      <label>לחוגג<textarea id="tm"></textarea></label>
+      <label>לחוגגת<textarea id="tf"></textarea></label>
+      <label>לכמה חוגגים<textarea id="tp"></textarea></label>
     </div>
     <p><button id="tsave" class="pri">שמירת הנוסחים</button> <button id="treset">חזרה לנוסחים המקוריים</button></p>
   </details>
@@ -185,7 +189,7 @@ const waNum=v=>{let d=String(v??'').replace(/\D/g,'');if(!d)return '';if(d.start
 function parseSex(v){const s=String(v??'').trim().toLowerCase();if(!s)return '';if(/^(ז|זכר|m|male|גבר)/.test(s))return 'm';if(/^(נ|נקבה|f|female|אישה)/.test(s))return 'f';return ''}
 
 const FIELDS=[['first','שם פרטי',/שם\s*פרטי|first/i],['last','שם משפחה (לא חובה)',/משפחה|last/i],['full','שם מלא (אם אין שם פרטי)',/שם\s*מלא|full|^שם$|^name$|איש קשר/i],['birth','תאריך לידה לועזי',/^(?!.*עברי).*(לידה|birth|dob)/i],['hdate','תאריך לידה עברי',/עברי/],['phone','טלפון (לא חובה)',/טלפון|נייד|phone|mobile/i],['sex','מגדר (לא חובה)',/מגדר|^מין$|gender|sex/i]];
-let rows=[],headers=[],map={},people=[],isSample=true;const skip=new Set();
+let rows=[],headers=[],map={},people=[],isSample=true;const chosen=new Set();
 
 function guess(){map={};const saved=JSON.parse(ls.get('bt-map')||'{}');for(const [k,,re] of FIELDS){const s=saved[k];if(s&&headers.includes(s)){map[k]=s;continue}map[k]=headers.find(h=>re.test(h))||''}}
 function renderMap(){
@@ -215,61 +219,53 @@ function build(){
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 
 /* ---------- greetings ---------- */
-const DEF={m:`מזל טוב {שם}! 🎉
-ביום הולדתך, {תאריך}, כל צוות ידידים בית שמש מאחל לך שנה של בריאות, שמחה והצלחה. תודה על כל הפעמים שיצאת לעזור. אתה אחד שאפשר לסמוך עליו! 💙
+const DEF={m:`מזל טוב @ 🎉
+תזכה לעוד שנים רבות של בריאות, שמחה ונחת!
 
-{שם}, יום הולדת שמח! 🎂
-מאחלים לך שנה שבה תמיד יהיה מי שיעצור בשבילך בצד הדרך, כמו שאתה עוצר בשביל אחרים.
-באהבה, ידידים בית שמש
+מזל טוב @ 🎂
+עד מאה ועשרים! תודה על כל הפעמים שיצאת לעזור. שתזכה לשנה טובה ומבורכת.
 
-לכבוד יום הולדתך ה־{גיל}, {שם}, מזל טוב! 🥳
-שתזכה לשנה מלאה בברכה, בריאות ונחת, ותמשיך להיות שליח טוב כמו שאתה.
-ידידים בית שמש
+מזל טוב @ 🥳
+שתמשיך להיות שליח טוב, ושכל משאלות ליבך יתמלאו לטובה!
 
-מזל טוב {שם} 🎈
-עד מאה ועשרים בשמחה ובבריאות! תודה על המסירות וההתנדבות. זכות שאתה איתנו.
-סניף ידידים בית שמש
+יום הולדת שמח @ 🎈
+שנה של בריאות, הצלחה ודרכים פתוחות. זכות שאתה איתנו!
 
-יום הולדת שמח {שם}! 🎉
-שהשנה הזו תביא לך רק דרכים פתוחות, צמיגים מלאים ומצברים טעונים 😉
-מאחלים מכל הלב, ידידים בית שמש
+מזל טוב @ 🎉
+שתזכה לשנה מלאה בברכה, ותמיד יהיה מי שיעצור בשבילך בצד הדרך, כמו שאתה עוצר בשביל אחרים.`,
+f:`מזל טוב @ 🎉
+תזכי לעוד שנים רבות של בריאות, שמחה ונחת!
 
-{שם} היקר, מזל טוב ליום הולדתך ה־{גיל}! 🎂
-שיתמלאו כל משאלות ליבך לטובה. אוהבים ומעריכים,
-צוות ידידים בית שמש`,
-f:`מזל טוב {שם}! 🎉
-ביום הולדתך, {תאריך}, כל צוות ידידים בית שמש מאחל לך שנה של בריאות, שמחה והצלחה. תודה על כל הפעמים שיצאת לעזור. את אחת שאפשר לסמוך עליה! 💙
+מזל טוב @ 🎂
+עד מאה ועשרים! תודה על כל הפעמים שיצאת לעזור. שתזכי לשנה טובה ומבורכת.
 
-{שם}, יום הולדת שמח! 🎂
-מאחלים לך שנה שבה תמיד יהיה מי שיעצור בשבילך בצד הדרך, כמו שאת עוצרת בשביל אחרים.
-באהבה, ידידים בית שמש
+מזל טוב @ 🥳
+שתמשיכי להיות שליחה טובה, ושכל משאלות ליבך יתמלאו לטובה!
 
-לכבוד יום הולדתך ה־{גיל}, {שם}, מזל טוב! 🥳
-שתזכי לשנה מלאה בברכה, בריאות ונחת, ותמשיכי להיות שליחה טובה כמו שאת.
-ידידים בית שמש
+יום הולדת שמח @ 🎈
+שנה של בריאות, הצלחה ודרכים פתוחות. זכות שאת איתנו!
 
-מזל טוב {שם} 🎈
-עד מאה ועשרים בשמחה ובבריאות! תודה על המסירות וההתנדבות. זכות שאת איתנו.
-סניף ידידים בית שמש
+מזל טוב @ 🎉
+שתזכי לשנה מלאה בברכה, ותמיד יהיה מי שיעצור בשבילך בצד הדרך, כמו שאת עוצרת בשביל אחרים.`,
+p:`מזל טוב ל־@ ו־@ 🎉
+תזכו לעוד שנים רבות של בריאות, שמחה ונחת!
 
-יום הולדת שמח {שם}! 🎉
-שהשנה הזו תביא לך רק דרכים פתוחות, צמיגים מלאים ומצברים טעונים 😉
-מאחלים מכל הלב, ידידים בית שמש
+מזל טוב לחוגגים שלנו @ @ 🎂
+עד מאה ועשרים! תודה על כל הפעמים שיצאתם לעזור. שתזכו לשנה טובה ומבורכת.
 
-{שם} היקרה, מזל טוב ליום הולדתך ה־{גיל}! 🎂
-שיתמלאו כל משאלות ליבך לטובה. אוהבים ומעריכים,
-צוות ידידים בית שמש`};
-let T={m:ls.get('bt-tm')||DEF.m,f:ls.get('bt-tf')||DEF.f};
+מזל טוב @ @ 🥳
+שתמשיכו להיות שליחים טובים, ושכל משאלות ליבכם יתמלאו לטובה!
+
+יום הולדת שמח @ @ 🎈
+שנה של בריאות, הצלחה ודרכים פתוחות. זכות שאתם איתנו!`};
+let T={m:ls.get('bt-g-m')||DEF.m,f:ls.get('bt-g-f')||DEF.f,p:ls.get('bt-g-p')||DEF.p};
 const split=s=>s.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-function greet(p){
-  const pool=split(T[p.sex||'m']).filter(t=>p.age!=null&&p.age>0||!t.includes('{גיל}'));
-  if(!pool.length)return '';
-  const t=pool[p.pick%pool.length];
-  return t.replaceAll('{שם}',p.name).replaceAll('{גיל}',p.age).replaceAll('{תאריך}',hText(heb(p.next)));
-}
-function fillTpl(){$('tm').value=T.m;$('tf').value=T.f}
-$('tsave').onclick=()=>{T={m:$('tm').value,f:$('tf').value};ls.set('bt-tm',T.m);ls.set('bt-tf',T.f);render();toast('הנוסחים נשמרו')};
-$('treset').onclick=()=>{T={...DEF};ls.set('bt-tm',T.m);ls.set('bt-tf',T.f);fillTpl();render();toast('חזרנו לנוסחים המקוריים')};
+let aud=ls.get('bt-aud')||'m',gPick=Math.floor(Math.random()*100);
+function greetText(){const pool=split(T[aud]);return pool.length?pool[gPick%pool.length]:''}
+function saveT(){ls.set('bt-g-m',T.m);ls.set('bt-g-f',T.f);ls.set('bt-g-p',T.p)}
+function fillTpl(){$('tm').value=T.m;$('tf').value=T.f;$('tp').value=T.p}
+$('tsave').onclick=()=>{T={m:$('tm').value,f:$('tf').value,p:$('tp').value};saveT();render();toast('הנוסחים נשמרו')};
+$('treset').onclick=()=>{T={...DEF};saveT();fillTpl();render();toast('חזרנו לנוסחים המקוריים')};
 
 /* ---------- render ---------- */
 function render(){
@@ -279,21 +275,22 @@ function render(){
   $('pages').innerHTML=up.length?up.map((p,i)=>{
     const d=p.next-TODAY,h=heb(p.next),dw=new Date(p.next*864e5).getUTCDay();
     const when=d===0?'היום!':d===1?'מחר':`בעוד ${d} ימים`;
-    const sex=p.sexKnown?'':`<span class="sex">מגדר: <button data-sex="m" data-i="${i}" aria-pressed="${p.sex==='m'}">זכר</button><button data-sex="f" data-i="${i}" aria-pressed="${p.sex==='f'}">נקבה</button></span>`;
-    return `<article class="page${d===0?' today':''}">
+    const sex=p.sexKnown?'':`<span class="sex"><button data-sex="m" data-i="${i}" aria-pressed="${p.sex==='m'}">זכר</button><button data-sex="f" data-i="${i}" aria-pressed="${p.sex==='f'}">נקבה</button></span>`;
+    const on=chosen.has(p.key);
+    return `<article class="page${d===0?' today':''}${on?' on':''}">
       <div class="cal"><div class="wd">יום ${WD[dw]}</div><div class="hd">${gem(h.d)}</div><div class="hm">${HM[h.m]}</div><div class="gd">${gText(p.next,true)}</div></div>
       <div class="body">
-        <div class="who"><b>${esc(p.display)}</b><span class="when">${when}${p.age>0?' · גיל '+p.age:''}</span>${sex}<label class="inc"><input type="checkbox" data-inc="${i}" ${skip.has(p.key)?'':'checked'}>בהודעה לבוט</label></div>
-        <p class="msg">${esc(greet(p))}</p>
-        <div class="acts"><button class="pri" data-copy="${i}"><span class="lbl-l">העתקת הברכה</span><span class="lbl-s">העתקה</span></button><button data-other="${i}">ברכה אחרת</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${p.phone}?text=${encodeURIComponent(greet(p))}">${p.phone?'וואטסאפ אליו':'וואטסאפ'}</a></div>
+        <div class="who"><b>${esc(p.display)}</b><span class="when">${when}${p.age>0?' · גיל '+p.age:''}</span></div>
+        <div class="row"><label class="pick"><input type="checkbox" data-inc="${i}" ${on?'checked':''}>מודעה מהבוט</label>${sex}</div>
       </div></article>`}).join(''):`<div class="empty">${people.length?`אין ימי הולדת עבריים ב־${W} הימים הקרובים.`:'עדיין אין מתנדבים להצגה. העלה קובץ מעוגן.'}</div>`;
   $('pages')._up=up;
   $('share').hidden=!up.length;
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
-  const sel=up.filter(p=>!skip.has(p.key));
-  const t=mode==='bot'?botText(sel):[listText(up,W)];
+  const sel=up.filter(p=>chosen.has(p.key));
+  const t=mode==='bot'?botText(sel):mode==='greet'?[greetText()]:[listText(up,W)];
   msgs=t;const many=t.length>1;
-  $('msgs').innerHTML=t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):'<pre>לא נבחר אף מתנדב.</pre>';
+  const head=mode==='bot'?`<div class="aud"><button data-all="1">סימון כולם</button><button data-all="0">ניקוי</button></div>`:mode==='greet'?`<div class="aud">${[['m','לחוגג'],['f','לחוגגת'],['p','לכמה חוגגים']].map(([k,l])=>`<button data-aud="${k}" aria-pressed="${aud===k}">${l}</button>`).join('')}</div>`:'';
+  $('msgs').innerHTML=head+(t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button>${mode==='greet'?'<button data-again="1">ברכה אחרת</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):'<pre>סמן בכרטיסים את מי שמגיעה לו מודעה.</pre>');
   renderAll();
 }
 function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת מתנדב\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean)}
@@ -307,10 +304,13 @@ function listText(up,W){
 }
 let msgs=[];
 $('msgs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.mc!=null)copy(msgs[b.dataset.mc],mode==='bot'?'ההודעה לבוט הועתקה':'הרשימה הועתקה');
+  if(b.dataset.mc!=null)copy(msgs[b.dataset.mc],{bot:'ההודעה לבוט הועתקה',greet:'הברכה הועתקה',list:'הרשימה הועתקה'}[mode]);
+  else if(b.dataset.again){gPick++;render()}
+  else if(b.dataset.aud){aud=b.dataset.aud;ls.set('bt-aud',aud);render()}
+  else if(b.dataset.all!=null){for(const p of $('pages')._up)b.dataset.all==='1'?chosen.add(p.key):chosen.delete(p.key);render()}
   else if(b.dataset.ms!=null){try{await navigator.share({text:msgs[b.dataset.ms]})}catch(err){}}});
 for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{mode=b.dataset.mode;render()};
-$('pages').addEventListener('change',e=>{const i=e.target.dataset.inc;if(i==null)return;const p=$('pages')._up[i];e.target.checked?skip.delete(p.key):skip.add(p.key);render()});
+$('pages').addEventListener('change',e=>{const i=e.target.dataset.inc;if(i==null)return;const p=$('pages')._up[i];e.target.checked?chosen.add(p.key):chosen.delete(p.key);render()});
 function renderAll(){
   const q=$('q').value.trim();
   $('all').innerHTML=people.filter(p=>!q||p.display.includes(q)).map(p=>`<tr><td>${esc(p.display)}</td><td>${p.bn!=null?gText(p.bn,true):''}</td><td>${hText(p.h,!!p.h.y)}</td><td>${p.next!=null?hText(heb(p.next))+' ('+gText(p.next,true)+')':''}</td><td>${p.age??''}</td></tr>`).join('');
@@ -319,9 +319,7 @@ $('q').addEventListener('input',renderAll);
 $('win').addEventListener('change',render);
 $('pages').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const up=$('pages')._up;
-  if(b.dataset.other){const p=up[b.dataset.other];p.pick++;render()}
-  else if(b.dataset.sex){const p=up[b.dataset.i];p.sex=b.dataset.sex;const s=JSON.parse(ls.get('bt-sex')||'{}');s[p.key]=p.sex;ls.set('bt-sex',JSON.stringify(s));render()}
-  else if(b.dataset.copy){copy(greet(up[b.dataset.copy]),'הברכה הועתקה')}
+  if(b.dataset.sex){const p=up[b.dataset.i];p.sex=b.dataset.sex;const s=JSON.parse(ls.get('bt-sex')||'{}');s[p.key]=p.sex;ls.set('bt-sex',JSON.stringify(s));render()}
 });
 let tt;function toast(s){const el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
 
