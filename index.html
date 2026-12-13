@@ -293,7 +293,7 @@ function render(){
   $('msgs').innerHTML=head+(t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button>${mode==='greet'?'<button data-again="1">ברכה אחרת</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):'<pre>סמן בכרטיסים את מי שמגיעה לו מודעה.</pre>');
   renderAll();
 }
-function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת מתנדב\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean)}
+function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean)}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(err){toast('לא ניתן להעתיק אוטומטית. סמן את הטקסט והעתק ידנית.')}}
 let mode='bot';
 function listText(up,W){
