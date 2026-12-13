@@ -38,6 +38,8 @@ button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visi
 .note{font-size:14px;color:var(--mute)}.top .note{color:#fff;opacity:.85}
 #pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.body{gap:4px!important}
+.st{display:flex;gap:6px}.st button{min-height:36px;padding:4px 12px;font-size:14px}.st .ok{background:#2f7d4f;color:#fff;border-color:#2f7d4f}
+.arch{list-style:none;margin:0 0 12px;padding:0}.arch li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.arch li span{color:var(--mute);font-size:14px}.arch button{min-height:36px;padding:4px 12px;font-size:14px}
 .page.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}.pick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}.pick input{width:22px;height:22px;accent-color:var(--red)}
 .page{display:grid;grid-template-columns:128px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #2b22331a}
 .cal{background:var(--bg);border-inline-start:1px dashed var(--line);text-align:center;display:flex;flex-direction:column}
@@ -122,6 +124,8 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
     <div id="msgs"></div>
   </section>
   <div id="pages"></div>
+  <details id="doneBox" hidden><summary id="doneSum">בוצע</summary><ul class="arch" id="doneList"></ul></details>
+  <details id="ignBox" hidden><summary id="ignSum">התעלמות</summary><ul class="arch" id="ignList"></ul></details>
 
   <details id="mapBox">
     <summary>עמודות בקובץ</summary>
@@ -269,8 +273,11 @@ $('treset').onclick=()=>{T={...DEF};saveT();fillTpl();render();toast('חזרנו
 
 /* ---------- render ---------- */
 function render(){
-  const W=+$('win').value,up=people.filter(p=>p.next!=null&&p.next-TODAY<W);
+  const W=+$('win').value,all=people.filter(p=>p.next!=null&&p.next-TODAY<W);
+  const st=JSON.parse(ls.get('bt-status')||'{}'),up=all.filter(p=>!st[occ(p)]),done=all.filter(p=>st[occ(p)]==='done'),ign=all.filter(p=>st[occ(p)]==='skip');
   $('head').textContent=`חוגגים ב־${W} הימים הקרובים`+(up.length?` (${up.length})`:'');
+  const arch=(l,box,sum,list,name)=>{$(box).hidden=!l.length;$(sum).textContent=`${name} (${l.length})`;$(list).innerHTML=l.map(p=>`<li><div><b>${esc(p.display)}</b> <span>${hText(heb(p.next))} · ${gText(p.next)}</span></div><button data-back="${esc(occ(p))}">החזרה</button></li>`).join('')};
+  arch(done,'doneBox','doneSum','doneList','בוצע');arch(ign,'ignBox','ignSum','ignList','התעלמות');
   $('sample').hidden=$('intro').hidden=!isSample;
   $('pages').innerHTML=up.length?up.map((p,i)=>{
     const d=p.next-TODAY,h=heb(p.next),dw=new Date(p.next*864e5).getUTCDay();
@@ -281,13 +288,14 @@ function render(){
       <div class="cal"><div class="wd">יום ${WD[dw]}</div><div class="hd">${gem(h.d)}</div><div class="hm">${HM[h.m]}</div><div class="gd">${gText(p.next,true)}</div></div>
       <div class="body">
         <div class="who"><b>${esc(p.display)}</b><span class="when">${when}${p.age>0?' · גיל '+p.age:''}</span></div>
+        <div class="st"><button class="ok" data-st="done" data-i="${i}">✓ נשלח</button><button data-st="skip" data-i="${i}">התעלם</button></div>
         <div class="row"><label class="pick"><input type="checkbox" data-inc="${i}" ${on?'checked':''}>מודעה מהבוט</label>${sex}</div>
-      </div></article>`}).join(''):`<div class="empty">${people.length?`אין ימי הולדת עבריים ב־${W} הימים הקרובים.`:'עדיין אין מתנדבים להצגה. העלה קובץ מעוגן.'}</div>`;
+      </div></article>`}).join(''):`<div class="empty">${all.length?'כל החוגגים בטווח טופלו. 🎉':people.length?`אין ימי הולדת עבריים ב־${W} הימים הקרובים.`:'עדיין אין מתנדבים להצגה. העלה קובץ מעוגן.'}</div>`;
   $('pages')._up=up;
-  $('share').hidden=!up.length;
+  $('share').hidden=!all.length;
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const sel=up.filter(p=>chosen.has(p.key));
-  const t=mode==='bot'?botText(sel):mode==='greet'?[greetText()]:[listText(up,W)];
+  const t=mode==='bot'?botText(sel):mode==='greet'?[greetText()]:[listText(all.filter(p=>!ign.includes(p)),W)];
   msgs=t;const many=t.length>1;
   const head=mode==='bot'?`<div class="aud"><button data-all="1">סימון כולם</button><button data-all="0">ניקוי</button></div>`:mode==='greet'?`<div class="aud">${[['m','לחוגג'],['f','לחוגגת'],['p','לכמה חוגגים']].map(([k,l])=>`<button data-aud="${k}" aria-pressed="${aud===k}">${l}</button>`).join('')}</div>`:'';
   $('msgs').innerHTML=head+(t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button>${mode==='greet'?'<button data-again="1">ברכה אחרת</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):'<pre>סמן בכרטיסים את מי שמגיעה לו מודעה.</pre>');
@@ -317,8 +325,12 @@ function renderAll(){
 }
 $('q').addEventListener('input',renderAll);
 $('win').addEventListener('change',render);
+const occ=p=>p.key+'|'+heb(p.next).y;
+function setSt(k,v){const st=JSON.parse(ls.get('bt-status')||'{}');if(v)st[k]=v;else delete st[k];ls.set('bt-status',JSON.stringify(st));render()}
+for(const id of ['doneList','ignList'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b){setSt(b.dataset.back,null);toast('הוחזר לרשימה')}});
 $('pages').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const up=$('pages')._up;
+  if(b.dataset.st){const p=up[b.dataset.i];chosen.delete(p.key);setSt(occ(p),b.dataset.st);toast(b.dataset.st==='done'?`${p.display} סומן כנשלח`:`${p.display} הועבר להתעלמות`);return}
   if(b.dataset.sex){const p=up[b.dataset.i];p.sex=b.dataset.sex;const s=JSON.parse(ls.get('bt-sex')||'{}');s[p.key]=p.sex;ls.set('bt-sex',JSON.stringify(s));render()}
 });
 let tt;function toast(s){const el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
