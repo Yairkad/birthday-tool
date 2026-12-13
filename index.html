@@ -2,9 +2,16 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8402a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ימי הולדת">
 <title>ימי הולדת עבריים למתנדבים</title>
-<meta name="claude:search" content="כלי שממיר תאריכי לידה לועזיים מקובץ מתנדבים לתאריך עברי ומציג מי חוגג יום הולדת עברי בשבועיים הקרובים. ההודעה לבוט המודעות נבנית אוטומטית מרשימת החוגגים. לכל חוגג מוצגת ברכה מוכנה, מותאמת למגדר ולגיל, שאפשר להחליף, להעתיק או לשלוח בוואטסאפ. נראה כמו לוח שנה עברי עם דפים תלושים. Hebrew birthday reminder, Gregorian to Hebrew date converter.">
+<meta name="claude:search" content="כלי שממיר תאריכי לידה לועזיים מקובץ מתנדבים לתאריך עברי ומציג מי חוגג יום הולדת עברי בשבועיים הקרובים. ההודעה לבוט המודעות ורשימת החוגגים לשיתוף בוואטסאפ נבנות אוטומטית. לכל חוגג מוצגת ברכה מוכנה, מותאמת למגדר ולגיל, שאפשר להחליף, להעתיק או לשלוח בוואטסאפ. נראה כמו לוח שנה עברי עם דפים תלושים. Hebrew birthday reminder, Gregorian to Hebrew date converter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,11 +61,23 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 .tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 .err{color:var(--red);font-weight:700}
-.bot{background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:14px 16px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
-.bot h3{margin:0;font-size:17px}.bot pre{margin:0;white-space:pre-wrap;font:16px/1.5 Assistant,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;grid-column:1}
-.bot .acts{grid-column:2;grid-row:1/3;flex-direction:column}
+.share{background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;min-height:40px;justify-content:center}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.share pre{margin:0;white-space:pre-wrap;font:16px/1.5 Assistant,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
+.share .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.share .acts>*{justify-content:center}
 .inc{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}.inc input{width:18px;height:18px;accent-color:var(--red)}
-@media(max-width:600px){.bot{grid-template-columns:1fr}.bot .acts{grid-column:1;grid-row:auto;flex-direction:row}}
+@media(max-width:600px){
+ .top .band{padding:calc(14px + env(safe-area-inset-top)) 14px 14px}h1{font-size:27px}.top p{font-size:15px}.bar{margin-top:12px;gap:8px}
+ .drop{padding:6px 8px;flex-basis:100%}#win{flex:1}
+ main.band{padding:16px 12px calc(28px + env(safe-area-inset-bottom))}h2{font-size:21px}
+ .page{grid-template-columns:78px minmax(0,1fr)}.cal .hd{font-size:36px;padding-top:10px}.cal .hm{font-size:15px}.cal .wd,.cal .gd{font-size:13px}
+ .body{padding:10px 12px}.who b{font-size:18px}
+ .page .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.page .acts>*{justify-content:center;padding:6px 4px;font-size:14px}
+ details{padding:2px 12px}
+}
+.toast{bottom:calc(18px + env(safe-area-inset-bottom))}
+.lbl-s{display:none}@media(max-width:600px){.lbl-l{display:none}.lbl-s{display:inline}}
 @media(max-width:600px){.page{grid-template-columns:96px minmax(0,1fr)}.cal .hd{font-size:40px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -67,7 +86,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 <body>
 <header class="top"><div class="band">
   <h1>ימי הולדת עבריים למתנדבים</h1>
-  <p>מעלים את קובץ המתנדבים שמיוצא מעוגן (Excel או CSV). הכלי ממיר כל תאריך לידה לתאריך עברי, מציג מי חוגג בקרוב, ומכין ברכה לכל חוגג.</p>
+  <p id="intro">מעלים את קובץ המתנדבים שמיוצא מעוגן (Excel או CSV). הכלי ממיר כל תאריך לידה לתאריך עברי, מציג מי חוגג בקרוב, ומכין ברכה לכל חוגג.</p>
   <div class="bar">
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
@@ -80,16 +99,16 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
       <option value="30">30 ימים קדימה</option>
     </select>
   </div>
-  <p class="note">הקובץ נקרא רק בדפדפן שלך ולא נשלח לשום מקום.</p>
+  <p class="note">הקובץ נקרא רק במכשיר שלך ונשמר בו לפעם הבאה. הוא לא נשלח לשום מקום. <button id="forget" hidden style="min-height:32px;padding:2px 10px;font-size:14px;background:transparent;color:#fff;border-color:#ffffff88">מחיקת הנתונים מהמכשיר</button></p>
 </div></header>
 
 <main class="band">
   <h2 id="head">חוגגים בקרוב</h2>
   <p id="sample" class="note">מוצגים נתוני דוגמה. העלה את הקובץ מעוגן כדי לראות את המתנדבים שלך.</p>
-  <section class="bot" id="bot" hidden>
-    <h3>הודעה לבוט המודעות</h3>
-    <pre id="botMsg"></pre>
-    <div class="acts"><button class="pri" id="botCopy">העתקת ההודעה לבוט</button><a class="btn" id="botWa" target="_blank" rel="noopener" href="#">שליחה בוואטסאפ</a></div>
+  <section class="share" id="share" hidden>
+    <div class="seg"><button data-mode="bot" aria-pressed="true">הודעה לבוט</button><button data-mode="list" aria-pressed="false">רשימה לשיתוף</button></div>
+    <pre id="shMsg"></pre>
+    <div class="acts"><button class="pri" id="shCopy">העתקה</button><a class="btn" id="shWa" target="_blank" rel="noopener" href="#">וואטסאפ</a><button id="shShare" hidden>שיתוף…</button></div>
   </section>
   <div id="pages"></div>
 
@@ -118,7 +137,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -241,7 +260,7 @@ $('treset').onclick=()=>{T={...DEF};ls.set('bt-tm',T.m);ls.set('bt-tf',T.f);fill
 function render(){
   const W=+$('win').value,up=people.filter(p=>p.next!=null&&p.next-TODAY<W);
   $('head').textContent=`חוגגים ב־${W} הימים הקרובים`+(up.length?` (${up.length})`:'');
-  $('sample').hidden=!isSample;
+  $('sample').hidden=$('intro').hidden=!isSample;
   $('pages').innerHTML=up.length?up.map((p,i)=>{
     const d=p.next-TODAY,h=heb(p.next),dw=new Date(p.next*864e5).getUTCDay();
     const when=d===0?'היום!':d===1?'מחר':`בעוד ${d} ימים`;
@@ -251,18 +270,30 @@ function render(){
       <div class="body">
         <div class="who"><b>${esc(p.display)}</b><span class="when">${when}${p.age>0?' · גיל '+p.age:''}</span>${sex}<label class="inc"><input type="checkbox" data-inc="${i}" ${skip.has(p.key)?'':'checked'}>בהודעה לבוט</label></div>
         <p class="msg">${esc(greet(p))}</p>
-        <div class="acts"><button class="pri" data-copy="${i}">העתקת הברכה</button><button data-other="${i}">ברכה אחרת</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(greet(p))}">שליחה בוואטסאפ</a></div>
+        <div class="acts"><button class="pri" data-copy="${i}"><span class="lbl-l">העתקת הברכה</span><span class="lbl-s">העתקה</span></button><button data-other="${i}">ברכה אחרת</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(greet(p))}">וואטסאפ</a></div>
       </div></article>`}).join(''):`<div class="empty">${people.length?`אין ימי הולדת עבריים ב־${W} הימים הקרובים.`:'עדיין אין מתנדבים להצגה. העלה קובץ מעוגן.'}</div>`;
   $('pages')._up=up;
+  $('share').hidden=!up.length;
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const names=up.filter(p=>!skip.has(p.key)).map(p=>p.display);
-  $('bot').hidden=!up.length;
-  const bm=botText(names);$('botMsg').textContent=names.length?bm:'לא נבחר אף מתנדב.';
-  $('botWa').href='https://wa.me/?text='+encodeURIComponent(bm);$('botCopy').disabled=!names.length;
+  const t=mode==='bot'?(names.length?botText(names):''):listText(up,W);
+  $('shMsg').textContent=t||'לא נבחר אף מתנדב.';
+  $('shWa').href='https://wa.me/?text='+encodeURIComponent(t);$('shCopy').disabled=$('shShare').disabled=!t;
   renderAll();
 }
 function botText(n){return '##\nיום הולדת מתנדב\n'+n.join('\n')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(err){toast('לא ניתן להעתיק אוטומטית. סמן את הטקסט והעתק ידנית.')}}
-$('botCopy').onclick=()=>copy($('botMsg').textContent,'ההודעה לבוט הועתקה');
+let mode='bot';
+function listText(up,W){
+  const g=new Map();for(const p of up){if(!g.has(p.next))g.set(p.next,[]);g.get(p.next).push(p)}
+  let t=`🎂 ימי הולדת עבריים ב־${W} הימים הקרובים\n`;
+  for(const [n,ps] of g){const d=n-TODAY;t+=`\n*יום ${WD[new Date(n*864e5).getUTCDay()]} ${gText(n)} · ${hText(heb(n))}*${d===0?' (היום)':d===1?' (מחר)':''}\n`+ps.map(p=>`• ${p.display}${p.age>0?' ('+p.age+')':''}`).join('\n')+'\n'}
+  return t.trim();
+}
+const cur=()=>$('shMsg').textContent;
+$('shCopy').onclick=()=>copy(cur(),mode==='bot'?'ההודעה לבוט הועתקה':'הרשימה הועתקה');
+if(navigator.share){$('shShare').hidden=false;$('shShare').onclick=async()=>{try{await navigator.share({text:cur()})}catch(e){}}}
+for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{mode=b.dataset.mode;render()};
 $('pages').addEventListener('change',e=>{const i=e.target.dataset.inc;if(i==null)return;const p=$('pages')._up[i];e.target.checked?skip.delete(p.key):skip.add(p.key);render()});
 function renderAll(){
   const q=$('q').value.trim();
@@ -293,6 +324,7 @@ async function load(file){
     const data=XLSX.utils.sheet_to_json(sh,{raw:true,defval:''});
     if(!data.length)throw new Error('הקובץ ריק.');
     rows=data;headers=Object.keys(data[0]);isSample=false;
+    ls.set('bt-data',JSON.stringify({rows,name:file.name}));$('forget').hidden=false;
     guess();renderMap();build();
     toast(`נטענו ${people.length} מתנדבים`);
   }catch(err){$('fname').innerHTML=`<span class="err">${esc(err.message||'שגיאה בקריאת הקובץ')}</span>`}
@@ -309,7 +341,10 @@ function sample(){
   rows=S.map(([f,l,s,off,age])=>{const h=heb(TODAY+off);let n=TODAY+off-Math.round(age*365.25)-15;while(!(heb(n).m===h.m&&heb(n).d===h.d))n++;const d=new Date(n*864e5);return {'שם פרטי':f,'שם משפחה':l,'מגדר':s,'תאריך לידה':`${d.getUTCDate()}/${d.getUTCMonth()+1}/${d.getUTCFullYear()}`}});
   headers=Object.keys(rows[0]);map={first:'שם פרטי',last:'שם משפחה',full:'',birth:'תאריך לידה',sex:'מגדר'};
 }
-fillTpl();sample();renderMap();build();
+function restore(){try{const d=JSON.parse(ls.get('bt-data')||'null');if(!d||!d.rows?.length)return false;rows=d.rows;headers=Object.keys(rows[0]);isSample=false;guess();$('fname').textContent=d.name||'';$('forget').hidden=false;return true}catch(e){return false}}
+$('forget').onclick=()=>{try{localStorage.removeItem('bt-data');localStorage.removeItem('bt-sex')}catch(e){}isSample=true;$('forget').hidden=true;$('fname').textContent='או גרירת הקובץ לכאן';sample();renderMap();build();toast('הנתונים נמחקו מהמכשיר')};
+fillTpl();if(!restore())sample();renderMap();build();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
