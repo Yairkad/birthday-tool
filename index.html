@@ -61,6 +61,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 .tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 .err{color:var(--red);font-weight:700}
+.paste{background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}.paste label{font-size:14px;font-weight:600}.paste textarea{min-height:160px}.paste .acts{display:flex;gap:8px}
 .share{background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;min-height:40px;justify-content:center}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
@@ -93,11 +94,18 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
       <span class="btn">בחירת קובץ</span>
       <span id="fname" class="note">או גרירת הקובץ לכאן</span>
     </label>
+    <button id="pasteBtn" class="btn" style="background:transparent;color:#fff;border-color:#ffffffaa">הדבקת רשימה</button>
     <select id="win" aria-label="טווח ימים">
       <option value="7">7 ימים קדימה</option>
       <option value="14" selected>14 ימים קדימה</option>
       <option value="30">30 ימים קדימה</option>
+      <option value="60">60 ימים קדימה</option>
     </select>
+  </div>
+  <div id="pastePanel" class="paste" hidden>
+    <label for="pasteTxt">שורה לכל מתנדב: תאריך עברי, שם, טלפון. למשל: ג׳ טבת  ברוינר שמחה  0501234567</label>
+    <textarea id="pasteTxt" dir="rtl" placeholder="ג׳ טבת	כהן משה	0501234567"></textarea>
+    <div class="acts"><button class="pri" id="pasteLoad">טעינת הרשימה</button><button id="pasteCancel">ביטול</button></div>
   </div>
   <p class="note">הקובץ נקרא רק במכשיר שלך ונשמר בו לפעם הבאה. הוא לא נשלח לשום מקום. <button id="forget" hidden style="min-height:32px;padding:2px 10px;font-size:14px;background:transparent;color:#fff;border-color:#ffffff88">מחיקת הנתונים מהמכשיר</button></p>
 </div></header>
@@ -167,9 +175,16 @@ function parseDate(v){
   if(m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/)){let y=+m[3];if(y<100)y+=y>(now.getFullYear()%100)?1900:2000;return dn(y,+m[2],+m[1])}
   return null}
 function dn(y,mo,d){if(mo<1||mo>12||d<1||d>31||y<1900)return null;const t=Date.UTC(y,mo-1,d);const x=new Date(t);if(x.getUTCDate()!==d)return null;return t/864e5}
+const GV={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ך:20,ל:30,מ:40,ם:40,נ:50,ן:50,ס:60,ע:70,פ:80,ף:80,צ:90,ץ:90,ק:100,ר:200,ש:300,ת:400};
+const MRE='(תשרי|מרחשוון|מרחשון|חשוון|חשון|כסלו|כסליו|טבת|שבט|אדר\\s*[אב](?![א-ת])[׳\'"]?|אדר|ניסן|אייר|סיוון|סיון|תמוז|מנחם\\s*אב|אב|אלול)';
+const DRE=new RegExp('^\\s*([א-ת][א-ת׳״\'"]{0,3})\\s+ב?'+MRE+'(?![א-ת])');
+function hmonth(m){m=m.replace(/\s+/g,' ').replace(/[׳'"]/g,'');if(/^אדר [אב]$/.test(m))return m.endsWith('א')?'Adar I':'Adar II';return {תשרי:'Tishri',מרחשוון:'Heshvan',מרחשון:'Heshvan',חשוון:'Heshvan',חשון:'Heshvan',כסלו:'Kislev',כסליו:'Kislev',טבת:'Tevet',שבט:'Shevat',אדר:'Adar',ניסן:'Nisan',אייר:'Iyar',סיוון:'Sivan',סיון:'Sivan',תמוז:'Tamuz','מנחם אב':'Av',אב:'Av',אלול:'Elul'}[m]}
+function parseHeb(v){const m=String(v??'').match(DRE);if(!m)return null;const d=[...m[1]].reduce((a,c)=>a+(GV[c]||0),0);if(d<1||d>30)return null;return {d,m:hmonth(m[2]),y:null,len:m[0].length}}
+function parsePaste(t){const out=[];let bad=0;for(const line of t.split(/\n/)){if(!line.trim())continue;const h=parseHeb(line);if(!h){bad++;continue}let rest=line.slice(h.len).trim();const ph=rest.match(/(\+?\d[\d\- ]{7,}\d)\s*$/);let phone='';if(ph){phone=ph[1];rest=rest.slice(0,ph.index).trim()}const name=rest.replace(/^[\t ,;|·-]+|[\t ,;|·-]+$/g,'').replace(/\s+/g,' ');if(!name){bad++;continue}out.push({'תאריך עברי':line.slice(0,h.len).trim(),'שם':name,'טלפון':phone})}return {out,bad}}
+const waNum=v=>{let d=String(v??'').replace(/\D/g,'');if(!d)return '';if(d.startsWith('0'))d='972'+d.slice(1);return d.length>=11?d:''};
 function parseSex(v){const s=String(v??'').trim().toLowerCase();if(!s)return '';if(/^(ז|זכר|m|male|גבר)/.test(s))return 'm';if(/^(נ|נקבה|f|female|אישה)/.test(s))return 'f';return ''}
 
-const FIELDS=[['first','שם פרטי',/שם\s*פרטי|first/i],['last','שם משפחה (לא חובה)',/משפחה|last/i],['full','שם מלא (אם אין שם פרטי)',/שם\s*מלא|full|^שם$|^name$|איש קשר/i],['birth','תאריך לידה',/לידה|birth|dob/i],['sex','מגדר (לא חובה)',/מגדר|^מין$|gender|sex/i]];
+const FIELDS=[['first','שם פרטי',/שם\s*פרטי|first/i],['last','שם משפחה (לא חובה)',/משפחה|last/i],['full','שם מלא (אם אין שם פרטי)',/שם\s*מלא|full|^שם$|^name$|איש קשר/i],['birth','תאריך לידה לועזי',/^(?!.*עברי).*(לידה|birth|dob)/i],['hdate','תאריך לידה עברי',/עברי/],['phone','טלפון (לא חובה)',/טלפון|נייד|phone|mobile/i],['sex','מגדר (לא חובה)',/מגדר|^מין$|gender|sex/i]];
 let rows=[],headers=[],map={},people=[],isSample=true;const skip=new Set();
 
 function guess(){map={};const saved=JSON.parse(ls.get('bt-map')||'{}');for(const [k,,re] of FIELDS){const s=saved[k];if(s&&headers.includes(s)){map[k]=s;continue}map[k]=headers.find(h=>re.test(h))||''}}
@@ -183,16 +198,16 @@ function build(){
   let bad=0;
   people=rows.map((r,i)=>{
     const first=String(r[map.first]??'').trim(),last=String(r[map.last]??'').trim(),full=String(r[map.full]??'').trim();
-    const name=first||full.split(/\s+/)[0]||'',display=first?(first+(last?' '+last:'')):full;
-    const bn=parseDate(r[map.birth]);
+    const name=first||full,display=first?(first+(last?' '+last:'')):full;
     if(!display)return null;
-    if(bn==null){if(String(r[map.birth]??'').trim())bad++;return null}
-    const h=heb(bn);let next=null;
+    let bn=map.birth?parseDate(r[map.birth]):null,h=bn!=null?heb(bn):(map.hdate?parseHeb(r[map.hdate]):null);
+    if(!h||!h.m){if(String(r[map.birth]??r[map.hdate]??'').trim())bad++;return null}
+    let next=null;
     for(let n=TODAY;n<TODAY+400;n++)if(hits(h,n)){next=n;break}
-    const key=display+'|'+bn;
-    return {key,name,display,bn,h,next,age:next!=null?heb(next).y-h.y:null,sex:parseSex(r[map.sex])||sexSaved[key]||'',sexKnown:!!parseSex(r[map.sex]),pick:hash(key)};
+    const key=display+'|'+(bn??h.d+h.m);
+    return {key,name,display,bn,h,next,phone:waNum(r[map.phone]),age:next!=null&&h.y?heb(next).y-h.y:null,sex:parseSex(r[map.sex])||sexSaved[key]||'m',sexKnown:!!parseSex(r[map.sex]),pick:hash(key)};
   }).filter(Boolean).sort((a,b)=>a.next-b.next);
-  const miss=['birth'].filter(k=>!map[k]).concat(!map.first&&!map.full?['name']:[]);
+  const miss=(map.birth||map.hdate?[]:['birth']).concat(!map.first&&!map.full?['name']:[]);
   $('mapNote').innerHTML=miss.length?`<span class="err">לא נמצאה עמודה של ${miss.map(m=>m==='birth'?'תאריך לידה':'שם').join(' ו')}. בחר אותה כאן.</span>`:'הכלי מזהה את העמודות לבד לפי הכותרות. אם הזיהוי שגוי, אפשר לתקן כאן.'+(bad?` <span class="err">${bad} שורות עם תאריך לא מזוהה דולגו.</span>`:'');
   if(miss.length&&!isSample)$('mapBox').open=true;
   render();
@@ -270,18 +285,18 @@ function render(){
       <div class="body">
         <div class="who"><b>${esc(p.display)}</b><span class="when">${when}${p.age>0?' · גיל '+p.age:''}</span>${sex}<label class="inc"><input type="checkbox" data-inc="${i}" ${skip.has(p.key)?'':'checked'}>בהודעה לבוט</label></div>
         <p class="msg">${esc(greet(p))}</p>
-        <div class="acts"><button class="pri" data-copy="${i}"><span class="lbl-l">העתקת הברכה</span><span class="lbl-s">העתקה</span></button><button data-other="${i}">ברכה אחרת</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(greet(p))}">וואטסאפ</a></div>
+        <div class="acts"><button class="pri" data-copy="${i}"><span class="lbl-l">העתקת הברכה</span><span class="lbl-s">העתקה</span></button><button data-other="${i}">ברכה אחרת</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${p.phone}?text=${encodeURIComponent(greet(p))}">${p.phone?'וואטסאפ אליו':'וואטסאפ'}</a></div>
       </div></article>`}).join(''):`<div class="empty">${people.length?`אין ימי הולדת עבריים ב־${W} הימים הקרובים.`:'עדיין אין מתנדבים להצגה. העלה קובץ מעוגן.'}</div>`;
   $('pages')._up=up;
   $('share').hidden=!up.length;
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
-  const names=up.filter(p=>!skip.has(p.key)).map(p=>p.display);
-  const t=mode==='bot'?(names.length?botText(names):''):listText(up,W);
+  const sel=up.filter(p=>!skip.has(p.key));
+  const t=mode==='bot'?botText(sel):listText(up,W);
   $('shMsg').textContent=t||'לא נבחר אף מתנדב.';
   $('shWa').href='https://wa.me/?text='+encodeURIComponent(t);$('shCopy').disabled=$('shShare').disabled=!t;
   renderAll();
 }
-function botText(n){return '##\nיום הולדת מתנדב\n'+n.join('\n')}
+function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת מתנדב\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean).join('\n\n')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(err){toast('לא ניתן להעתיק אוטומטית. סמן את הטקסט והעתק ידנית.')}}
 let mode='bot';
 function listText(up,W){
@@ -297,7 +312,7 @@ for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{mode=b.da
 $('pages').addEventListener('change',e=>{const i=e.target.dataset.inc;if(i==null)return;const p=$('pages')._up[i];e.target.checked?skip.delete(p.key):skip.add(p.key);render()});
 function renderAll(){
   const q=$('q').value.trim();
-  $('all').innerHTML=people.filter(p=>!q||p.display.includes(q)).map(p=>`<tr><td>${esc(p.display)}</td><td>${gText(p.bn,true)}</td><td>${hText(p.h,true)}</td><td>${p.next!=null?hText(heb(p.next))+' ('+gText(p.next,true)+')':''}</td><td>${p.age??''}</td></tr>`).join('');
+  $('all').innerHTML=people.filter(p=>!q||p.display.includes(q)).map(p=>`<tr><td>${esc(p.display)}</td><td>${p.bn!=null?gText(p.bn,true):''}</td><td>${hText(p.h,!!p.h.y)}</td><td>${p.next!=null?hText(heb(p.next))+' ('+gText(p.next,true)+')':''}</td><td>${p.age??''}</td></tr>`).join('');
 }
 $('q').addEventListener('input',renderAll);
 $('win').addEventListener('change',render);
@@ -341,7 +356,13 @@ function sample(){
   rows=S.map(([f,l,s,off,age])=>{const h=heb(TODAY+off);let n=TODAY+off-Math.round(age*365.25)-15;while(!(heb(n).m===h.m&&heb(n).d===h.d))n++;const d=new Date(n*864e5);return {'שם פרטי':f,'שם משפחה':l,'מגדר':s,'תאריך לידה':`${d.getUTCDate()}/${d.getUTCMonth()+1}/${d.getUTCFullYear()}`}});
   headers=Object.keys(rows[0]);map={first:'שם פרטי',last:'שם משפחה',full:'',birth:'תאריך לידה',sex:'מגדר'};
 }
-function restore(){try{const d=JSON.parse(ls.get('bt-data')||'null');if(!d||!d.rows?.length)return false;rows=d.rows;headers=Object.keys(rows[0]);isSample=false;guess();$('fname').textContent=d.name||'';$('forget').hidden=false;return true}catch(e){return false}}
+$('pasteBtn').onclick=()=>{$('pastePanel').hidden=!$('pastePanel').hidden;if(!$('pastePanel').hidden)$('pasteTxt').focus()};
+$('pasteCancel').onclick=()=>{$('pastePanel').hidden=true};
+$('pasteLoad').onclick=()=>{const {out,bad}=parsePaste($('pasteTxt').value);if(!out.length){toast('לא זוהו שורות. בדוק את הפורמט.');return}
+  rows=out;headers=['תאריך עברי','שם','טלפון'];isSample=false;map={first:'',last:'',full:'שם',birth:'',hdate:'תאריך עברי',phone:'טלפון',sex:''};
+  ls.set('bt-data',JSON.stringify({rows,name:'רשימה מודבקת',map}));$('forget').hidden=false;$('fname').textContent='רשימה מודבקת';
+  $('pastePanel').hidden=true;$('pasteTxt').value='';renderMap();build();toast(`נטענו ${people.length} מתנדבים`+(bad?`, ${bad} שורות לא זוהו`:''))};
+function restore(){try{const d=JSON.parse(ls.get('bt-data')||'null');if(!d||!d.rows?.length)return false;rows=d.rows;headers=Object.keys(rows[0]);isSample=false;if(d.map)map=d.map;else guess();$('fname').textContent=d.name||'';$('forget').hidden=false;return true}catch(e){return false}}
 $('forget').onclick=()=>{try{localStorage.removeItem('bt-data');localStorage.removeItem('bt-sex')}catch(e){}isSample=true;$('forget').hidden=true;$('fname').textContent='או גרירת הקובץ לכאן';sample();renderMap();build();toast('הנתונים נמחקו מהמכשיר')};
 fillTpl();if(!restore())sample();renderMap();build();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
