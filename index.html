@@ -66,6 +66,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;min-height:40px;justify-content:center}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
 .share pre{margin:0;white-space:pre-wrap;font:16px/1.5 Assistant,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
+.msgbox{display:flex;flex-direction:column;gap:8px}.msgbox+.msgbox{border-top:1px dashed var(--line);padding-top:10px}.msgbox h3{margin:0;font-size:15px;color:var(--mute)}
 .share .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.share .acts>*{justify-content:center}
 .inc{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}.inc input{width:18px;height:18px;accent-color:var(--red)}
 @media(max-width:600px){
@@ -115,8 +116,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
   <p id="sample" class="note">מוצגים נתוני דוגמה. העלה את הקובץ מעוגן כדי לראות את המתנדבים שלך.</p>
   <section class="share" id="share" hidden>
     <div class="seg"><button data-mode="bot" aria-pressed="true">הודעה לבוט</button><button data-mode="list" aria-pressed="false">רשימה לשיתוף</button></div>
-    <pre id="shMsg"></pre>
-    <div class="acts"><button class="pri" id="shCopy">העתקה</button><a class="btn" id="shWa" target="_blank" rel="noopener" href="#">וואטסאפ</a><button id="shShare" hidden>שיתוף…</button></div>
+    <div id="msgs"></div>
   </section>
   <div id="pages"></div>
 
@@ -291,12 +291,12 @@ function render(){
   $('share').hidden=!up.length;
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const sel=up.filter(p=>!skip.has(p.key));
-  const t=mode==='bot'?botText(sel):listText(up,W);
-  $('shMsg').textContent=t||'לא נבחר אף מתנדב.';
-  $('shWa').href='https://wa.me/?text='+encodeURIComponent(t);$('shCopy').disabled=$('shShare').disabled=!t;
+  const t=mode==='bot'?botText(sel):[listText(up,W)];
+  msgs=t;const many=t.length>1;
+  $('msgs').innerHTML=t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):'<pre>לא נבחר אף מתנדב.</pre>';
   renderAll();
 }
-function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת מתנדב\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean).join('\n\n')}
+function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת מתנדב\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean)}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(err){toast('לא ניתן להעתיק אוטומטית. סמן את הטקסט והעתק ידנית.')}}
 let mode='bot';
 function listText(up,W){
@@ -305,9 +305,10 @@ function listText(up,W){
   for(const [n,ps] of g){const d=n-TODAY;t+=`\n*יום ${WD[new Date(n*864e5).getUTCDay()]} ${gText(n)} · ${hText(heb(n))}*${d===0?' (היום)':d===1?' (מחר)':''}\n`+ps.map(p=>`• ${p.display}${p.age>0?' ('+p.age+')':''}`).join('\n')+'\n'}
   return t.trim();
 }
-const cur=()=>$('shMsg').textContent;
-$('shCopy').onclick=()=>copy(cur(),mode==='bot'?'ההודעה לבוט הועתקה':'הרשימה הועתקה');
-if(navigator.share){$('shShare').hidden=false;$('shShare').onclick=async()=>{try{await navigator.share({text:cur()})}catch(e){}}}
+let msgs=[];
+$('msgs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mc!=null)copy(msgs[b.dataset.mc],mode==='bot'?'ההודעה לבוט הועתקה':'הרשימה הועתקה');
+  else if(b.dataset.ms!=null){try{await navigator.share({text:msgs[b.dataset.ms]})}catch(err){}}});
 for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{mode=b.dataset.mode;render()};
 $('pages').addEventListener('change',e=>{const i=e.target.dataset.inc;if(i==null)return;const p=$('pages')._up[i];e.target.checked?skip.delete(p.key):skip.add(p.key);render()});
 function renderAll(){
