@@ -295,10 +295,10 @@ function render(){
   $('share').hidden=!all.length;
   for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   const sel=up.filter(p=>chosen.has(p.key));
-  const t=mode==='bot'?botText(sel):mode==='greet'?[greetText()]:[listText(all.filter(p=>!ign.includes(p)),W)];
+  const t=mode==='bot'?botText(sel):mode==='greet'?[greetText()]:(up.length?[listText(up,W)]:[]);
   msgs=t;const many=t.length>1;
   const head=mode==='bot'?`<div class="aud"><button data-all="1">סימון כולם</button><button data-all="0">ניקוי</button></div>`:mode==='greet'?`<div class="aud">${[['m','לחוגג'],['f','לחוגגת'],['p','לכמה חוגגים']].map(([k,l])=>`<button data-aud="${k}" aria-pressed="${aud===k}">${l}</button>`).join('')}</div>`:'';
-  $('msgs').innerHTML=head+(t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button>${mode==='greet'?'<button data-again="1">ברכה אחרת</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):'<pre>סמן בכרטיסים את מי שמגיעה לו מודעה.</pre>');
+  $('msgs').innerHTML=head+(t.length?t.map((x,k)=>`<div class="msgbox">${many?`<h3>הודעה ${k+1} מתוך ${t.length}: ${x.startsWith('##\nיום הולדת מתנדבת')?'מתנדבות':'מתנדבים'}</h3>`:''}<pre>${esc(x)}</pre><div class="acts"><button class="pri" data-mc="${k}">העתקה</button>${mode==='greet'?'<button data-again="1">ברכה אחרת</button>':''}<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x)}">וואטסאפ</a>${navigator.share?`<button data-ms="${k}">שיתוף…</button>`:''}</div></div>`).join(''):`<pre>${mode==='list'?'כל החוגגים בטווח טופלו.':'סמן בכרטיסים את מי שמגיעה לו מודעה.'}</pre>`);
   renderAll();
 }
 function botText(sel){const m=sel.filter(p=>p.sex!=='f').map(p=>p.display),f=sel.filter(p=>p.sex==='f').map(p=>p.display);return [m.length?'##\nיום הולדת\n'+m.join('\n'):'',f.length?'##\nיום הולדת מתנדבת\n'+f.join('\n'):''].filter(Boolean)}
