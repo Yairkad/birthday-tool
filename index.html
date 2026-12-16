@@ -349,7 +349,9 @@ async function load(file){
     const sh=wb.Sheets[wb.SheetNames[0]];
     const data=XLSX.utils.sheet_to_json(sh,{raw:true,defval:''});
     if(!data.length)throw new Error('הקובץ ריק.');
-    rows=data;headers=Object.keys(data[0]);isSample=false;
+    const keepRe=FIELDS.filter(([k])=>['first','last','full','birth'].includes(k)).map(f=>f[2]);
+    const keep=Object.keys(data[0]).filter(h=>keepRe.some(re=>re.test(h)));
+    rows=keep.length?data.map(r=>Object.fromEntries(keep.map(h=>[h,r[h]]))):data;headers=Object.keys(rows[0]);isSample=false;
     ls.set('bt-data',JSON.stringify({rows,name:file.name}));$('forget').hidden=false;
     guess();renderMap();build();
     toast(`נטענו ${people.length} מתנדבים`);
