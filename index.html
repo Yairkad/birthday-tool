@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c8402a">
+<meta name="theme-color" content="#e6edf1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#29343c" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,67 +14,67 @@
 <title>ימי הולדת עבריים למתנדבים</title>
 <meta name="claude:search" content="כלי שממיר תאריכי לידה לועזיים מקובץ מתנדבים לתאריך עברי ומציג מי חוגג יום הולדת עברי בשבועיים הקרובים. ההודעה לבוט המודעות ורשימת החוגגים לשיתוף בוואטסאפ נבנות אוטומטית. מסמנים מי מקבל מודעה, ומקבלים ברכה קצרה מתחלפת לשליחה בקבוצה עם תיוג. נראה כמו לוח שנה עברי עם דפים תלושים. Hebrew birthday reminder, Gregorian to Hebrew date converter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, practical, a small branch tool
-   IDEA: a Hebrew tear-off wall calendar; each upcoming birthday is a torn page
-   PICTURE: row of calendar pages with big Hebrew day letters, greeting beside each
-   COLOUR and TYPE: paper white, calendar red, plum ink, saffron accent; Secular One + Assistant
-   LAYOUT: modest title, upload bar, birthday pages, then mapping, all-volunteers table, templates */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1b161e);--card:light-dark(#ffffff,#26202b);--ink:light-dark(#2b2233,#f3ecf4);--mute:light-dark(#6f6476,#b3a8b8);--red:light-dark(#c8402a,#ef6b52);--sun:#f2b134;--line:light-dark(#eadfd3,#3a3140)}
+/* Calm and light: pale blue-grey surfaces, one muted slate-blue accent, no heavy fills.
+   IDEA: a Hebrew tear-off wall calendar; each upcoming birthday is a page */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f9,#181d22);--card:light-dark(#ffffff,#20272d);--ink:light-dark(#33404a,#e3e9ed);--mute:light-dark(#65737e,#a3b0ba);--acc:light-dark(#4f7085,#9dbccd);--on:light-dark(#ffffff,#18222a);--tint:light-dark(#e6edf1,#29343c);--err:light-dark(#a3505a,#e3a0a7);--line:light-dark(#dfe6ea,#343f47)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:auto}
-h1,h2{font-family:"Secular One",Assistant,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:12px}
-.top{background:var(--red);color:#fff}.top .band{padding-bottom:28px}
+h1,h2{font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,38px)}h2{font-size:22px;margin-bottom:12px}
+.top{background:var(--tint);color:var(--ink)}.top .band{padding-bottom:28px}
 .top p{margin:8px 0 0;max-width:62ch;opacity:.92}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
-button,.btn,select{font:600 16px Assistant,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.top .btn{background:#fff;color:#8f2a19;border-color:#fff}.top select{background:transparent;color:#fff;border-color:#ffffff88}.top select option{color:#000}
-.drop{border:2px dashed #ffffffaa;border-radius:12px;padding:10px 16px;flex:1 1 260px}
-.drop.on{background:#ffffff22}
-.note{font-size:14px;color:var(--mute)}.top .note{color:#fff;opacity:.85}
+button,.btn,select{font:600 16px Assistant,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.drop{border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);border-radius:12px;padding:10px 16px;flex:1 1 260px}
+.drop.on{background:var(--card)}
+.note{font-size:14px;color:var(--mute)}
 #pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.body{gap:4px!important}
-.st{display:flex;gap:6px}.st button{min-height:36px;padding:4px 12px;font-size:14px}.st .ok{background:#2f7d4f;color:#fff;border-color:#2f7d4f}
+.st{display:flex;gap:6px}.st button{min-height:36px;padding:4px 12px;font-size:14px}.st .ok{background:light-dark(#e5f0ea,#263a31);color:light-dark(#35644d,#a9d0bb);border-color:transparent}
 .arch{list-style:none;margin:0 0 12px;padding:0}.arch li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.arch li span{color:var(--mute);font-size:14px}.arch button{min-height:36px;padding:4px 12px;font-size:14px}
-.page.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}.pick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}.pick input{width:22px;height:22px;accent-color:var(--red)}
-.page{display:grid;grid-template-columns:128px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #2b22331a}
+.page.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.pick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}.pick input{width:22px;height:22px;accent-color:var(--acc)}
+.page{display:grid;grid-template-columns:128px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px #33404a0d}
 .cal{background:var(--bg);border-inline-start:1px dashed var(--line);text-align:center;display:flex;flex-direction:column}
-.cal .wd{background:var(--red);color:#fff;font-weight:700;padding:6px 4px;font-size:14px}
-.cal .hd{font:400 52px/1 "Secular One",sans-serif;color:var(--red);padding:14px 4px 2px}
+.cal .wd{background:var(--tint);color:var(--ink);font-weight:600;padding:6px 4px;font-size:14px}
+.cal .hd{font:600 48px/1 Assistant,sans-serif;color:var(--acc);padding:14px 4px 2px}
 .cal .hm{font-weight:700}.cal .gd{font-size:14px;color:var(--mute);margin-top:auto;padding:8px 4px}
-.page.today .cal .wd{background:var(--sun);color:#2b2233}
+.page.today .cal .wd{background:var(--acc);color:var(--on)}
 .body{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .who{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.who b{font-size:20px}
-.when{font-size:14px;color:var(--mute);white-space:nowrap}.page.today .when{color:var(--red);font-weight:700}
+.when{font-size:14px;color:var(--mute);white-space:nowrap}.page.today .when{color:var(--acc);font-weight:700}
 .msg{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0;font-size:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts button,.acts .btn{min-height:40px;padding:6px 12px;font-size:15px}
-.pri{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
-.sex{display:inline-flex;gap:4px;align-items:center;font-size:14px;color:var(--mute)}.sex button{min-height:32px;padding:2px 10px;font-size:14px}.sex button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri{background:var(--acc)!important;color:var(--on)!important;border-color:var(--acc)!important}
+.sex{display:inline-flex;gap:4px;align-items:center;font-size:14px;color:var(--mute)}.sex button{min-height:32px;padding:2px 10px;font-size:14px}.sex button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--acc)}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:14px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-bottom:14px}
 .map label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 table{border-collapse:collapse;width:100%;margin-bottom:14px}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}
-input[type=search]{font:16px Assistant,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,320px);margin-bottom:8px}
-textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=search]{font:16px Assistant,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,320px);margin-bottom:8px}
+textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
-.err{color:var(--red);font-weight:700}
+.nm{border:0;background:none;padding:0;min-height:36px;color:var(--acc);font-weight:600;text-align:start}#all tr{cursor:pointer}
+.tag{font-size:13px;background:var(--tint);border-radius:6px;padding:1px 7px;white-space:nowrap}.was{display:block;font-size:13px;color:var(--mute)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,calc(100vw - 24px))}dialog::backdrop{background:#1b242b66}dialog h2{margin-bottom:4px}dialog p{margin:0 0 12px}
+.hd3{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px;margin-bottom:14px}.hd3 label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:4px}.hd3 select{padding:8px}
+.err{color:var(--err);font-weight:700}
 .paste{background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}.paste label{font-size:14px;font-weight:600}.paste textarea{min-height:160px}.paste .acts{display:flex;gap:8px}
-.share{background:var(--card);border:1.5px solid var(--red);border-radius:14px;padding:12px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
+.share{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px;display:flex;flex-direction:column;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
-.seg button{border:0;background:transparent;min-height:40px;justify-content:center}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button{border:0;background:transparent;min-height:40px;justify-content:center}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 .share pre{margin:0;white-space:pre-wrap;font:16px/1.5 Assistant,sans-serif;background:var(--bg);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
-.aud{display:flex;flex-wrap:wrap;gap:6px}.aud button{min-height:36px;padding:4px 12px;font-size:15px}.aud button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.aud{display:flex;flex-wrap:wrap;gap:6px}.aud button{min-height:36px;padding:4px 12px;font-size:15px}.aud button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--acc)}
 .msgbox{display:flex;flex-direction:column;gap:8px}.msgbox+.msgbox{border-top:1px dashed var(--line);padding-top:10px}.msgbox h3{margin:0;font-size:15px;color:var(--mute)}
 .share .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.share .acts>*{justify-content:center}
-.inc{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}.inc input{width:18px;height:18px;accent-color:var(--red)}
+.inc{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:32px}.inc input{width:18px;height:18px;accent-color:var(--acc)}
 @media(max-width:600px){
  .top .band{padding:calc(14px + env(safe-area-inset-top)) 14px 14px}h1{font-size:27px}.top p{font-size:15px}.bar{margin-top:12px;gap:8px}
  .drop{padding:6px 8px;flex-basis:100%}#win{flex:1}
@@ -100,7 +101,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
       <span class="btn">בחירת קובץ</span>
       <span id="fname" class="note">או גרירת הקובץ לכאן</span>
     </label>
-    <button id="pasteBtn" class="btn" style="background:transparent;color:#fff;border-color:#ffffffaa">הדבקת רשימה</button>
+    <button id="pasteBtn" class="btn">הדבקת רשימה</button>
     <select id="win" aria-label="טווח ימים">
       <option value="7">7 ימים קדימה</option>
       <option value="14" selected>14 ימים קדימה</option>
@@ -113,7 +114,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
     <textarea id="pasteTxt" dir="rtl" placeholder="ג׳ טבת	כהן משה	0501234567"></textarea>
     <div class="acts"><button class="pri" id="pasteLoad">טעינת הרשימה</button><button id="pasteCancel">ביטול</button></div>
   </div>
-  <p class="note">הקובץ נקרא רק במכשיר שלך ונשמר בו לפעם הבאה. הוא לא נשלח לשום מקום. <button id="forget" hidden style="min-height:32px;padding:2px 10px;font-size:14px;background:transparent;color:#fff;border-color:#ffffff88">מחיקת הנתונים מהמכשיר</button></p>
+  <p class="note">הקובץ נקרא רק במכשיר שלך ונשמר בו לפעם הבאה. הוא לא נשלח לשום מקום. <button id="forget" hidden style="min-height:32px;padding:2px 10px;font-size:14px;background:transparent">מחיקת הנתונים מהמכשיר</button></p>
 </div></header>
 
 <main class="band">
@@ -135,6 +136,7 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
 
   <details>
     <summary>כל המתנדבים והתאריך העברי שלהם</summary>
+    <p class="note">התאריך של מישהו לא נכון? מחפשים אותו ולוחצים על השם כדי לתקן את התאריך העברי.</p>
     <input type="search" id="q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם">
     <div class="scroll"><table class="stack"><thead><tr><th>שם</th><th>תאריך לידה</th><th>תאריך עברי</th><th>יום ההולדת העברי הבא</th><th>גיל</th></tr></thead><tbody id="all"></tbody></table></div>
   </details>
@@ -149,8 +151,15 @@ textarea{width:100%;min-height:220px;font:16px/1.5 Assistant,sans-serif;padding:
     </div>
     <p><button id="tsave" class="pri">שמירת הנוסחים</button> <button id="treset">חזרה לנוסחים המקוריים</button></p>
   </details>
-  <p class="note">התאריך העברי מחושב לפי לידה לפני השקיעה. מי שנולד בחודש אדר חוגג בשנה מעוברת באדר ב׳, ומי שנולד ב־ל׳ בחודש שבו השנה יש רק 29 ימים חוגג בא׳ בחודש הבא.</p>
+  <p class="note">התאריך העברי מחושב לפי לידה לפני השקיעה, אלא אם תיקנת אותו ברשימת כל המתנדבים. מי שנולד בחודש אדר חוגג בשנה מעוברת באדר ב׳, ומי שנולד ב־ל׳ בחודש שבו השנה יש רק 29 ימים חוגג בא׳ בחודש הבא.</p>
 </main>
+<dialog id="fix" aria-labelledby="fixName"><form method="dialog" id="fixForm">
+  <h2 id="fixName"></h2>
+  <p class="note" id="fixWas"></p>
+  <div class="hd3"><label>יום<select id="fd"></select></label><label>חודש<select id="fm"></select></label><label>שנה<select id="fy"></select></label></div>
+  <p class="err" id="fixErr" role="alert" hidden></p>
+  <div class="acts"><button class="pri" type="submit">שמירה</button><button type="button" id="fixCancel">ביטול</button><button type="button" id="fixUndo">חזרה לתאריך מהקובץ</button></div>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="vendor/xlsx.full.min.js"></script>
@@ -203,23 +212,61 @@ $('map').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;m
 
 function build(){
   const sexSaved=JSON.parse(ls.get('bt-sex')||'{}');
-  let bad=0;
+  let bad=0;const fixes=getFix();
   people=rows.map((r,i)=>{
     const first=String(r[map.first]??'').trim(),last=String(r[map.last]??'').trim(),full=String(r[map.full]??'').trim();
     const name=first||full,display=first?(first+(last?' '+last:'')):full;
     if(!display)return null;
     let bn=map.birth?parseDate(r[map.birth]):null,h=bn!=null?heb(bn):(map.hdate?parseHeb(r[map.hdate]):null);
+    const phone=waNum(r[map.phone]),orig=h;
     if(!h||!h.m){if(String(r[map.birth]??r[map.hdate]??'').trim())bad++;return null}
+    const key=display+'|'+(bn??h.d+h.m),id={name:normN(display),phone,was:key.slice(display.length+1)},f=findFix(fixes,id);
+    if(f)h={d:f.d,m:f.m,y:f.y};
     let next=null;
     for(let n=TODAY;n<TODAY+400;n++)if(hits(h,n)){next=n;break}
-    const key=display+'|'+(bn??h.d+h.m);
-    return {key,name,display,bn,h,next,phone:waNum(r[map.phone]),age:next!=null&&h.y?heb(next).y-h.y:null,sex:parseSex(r[map.sex])||sexSaved[key]||'m',sexKnown:!!parseSex(r[map.sex]),pick:hash(key)};
+    return {key,name,display,bn,h,orig,id,fixed:!!f,next,phone,age:next!=null&&h.y?heb(next).y-h.y:null,sex:parseSex(r[map.sex])||sexSaved[key]||'m',sexKnown:!!parseSex(r[map.sex]),pick:hash(key)};
   }).filter(Boolean).sort((a,b)=>a.next-b.next);
   const miss=(map.birth||map.hdate?[]:['birth']).concat(!map.first&&!map.full?['name']:[]);
   $('mapNote').innerHTML=miss.length?`<span class="err">לא נמצאה עמודה של ${miss.map(m=>m==='birth'?'תאריך לידה':'שם').join(' ו')}. בחר אותה כאן.</span>`:'הכלי מזהה את העמודות לבד לפי הכותרות. אם הזיהוי שגוי, אפשר לתקן כאן.'+(bad?` <span class="err">${bad} שורות עם תאריך לא מזוהה דולגו.</span>`:'');
   if(miss.length&&!isSample)$('mapBox').open=true;
   render();
 }
+
+/* ---------- corrected Hebrew dates: kept apart from the file, so they survive a new upload ---------- */
+const normN=s=>s.replace(/[׳״'"]/g,'').replace(/\s+/g,' ').trim();
+const getFix=()=>{try{return JSON.parse(ls.get('bt-fix')||'[]')}catch(e){return []}};
+// Same person: same name, plus the same phone or the same date in the file. Phones may be missing or change between files.
+const findFix=(l,p)=>l.find(f=>f.name===p.name&&f.phone&&f.phone===p.phone)||l.find(f=>f.name===p.name&&f.was===p.was&&!(f.phone&&p.phone&&twin(f)));
+// The file still has someone with the name and phone the correction was saved for, so it belongs to them
+const twin=f=>rows.some(r=>waNum(r[map.phone])===f.phone&&normN(dispOf(r))===f.name);
+const dispOf=r=>{const g=k=>String(r[map[k]]??'').trim();return g('first')?g('first')+(g('last')?' '+g('last'):''):g('full')};
+const SHORT=['Iyar','Tamuz','Elul','Tevet','Adar','Adar II'];
+const thisY=heb(TODAY).y;let editing=null;
+$('fd').innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">${gem(i+1)}</option>`).join('');
+$('fm').innerHTML=Object.entries(HM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('fy').innerHTML='<option value="">לא ידוע</option>'+Array.from({length:120},(_,i)=>`<option value="${thisY-i}">${gem(thisY-i)}</option>`).join('');
+function openFix(p){
+  if(isSample){toast('אלה נתוני דוגמה. קודם מעלים קובץ.');return}
+  editing=p;$('fixName').textContent=p.display;
+  $('fixWas').textContent='בקובץ: '+(p.bn!=null?gText(p.bn,true)+' · ':'')+hText(p.orig,!!p.orig.y);
+  $('fd').value=p.h.d;$('fm').value=p.h.m;$('fy').value=p.h.y||'';
+  $('fixUndo').hidden=!p.fixed;$('fixErr').hidden=true;$('fix').showModal();
+}
+function putFix(p,v){
+  const l=getFix(),old=findFix(l,p.id),out=l.filter(f=>f!==old);if(v)out.push({...p.id,...v});
+  const j=JSON.stringify(out);ls.set('bt-fix',j);const ok=ls.get('bt-fix')===j;
+  $('fix').close();build();toast(!ok?'השמירה נכשלה. ייתכן שאין מקום פנוי במכשיר.':v?'התאריך תוקן ונשמר':'חזרנו לתאריך מהקובץ');
+}
+$('fixForm').onsubmit=e=>{e.preventDefault();
+  const d=+$('fd').value,m=$('fm').value,y=+$('fy').value||null;let err='';
+  if(d===30&&SHORT.includes(m))err=`בחודש ${HM[m]} יש רק 29 ימים.`;
+  else if(y&&leap(y)&&m==='Adar')err=`${gem(y)} הייתה שנה מעוברת. צריך לבחור אדר א׳ או אדר ב׳.`;
+  else if(y&&!leap(y)&&/^Adar I/.test(m))err=`${gem(y)} לא הייתה שנה מעוברת. צריך לבחור אדר.`;
+  $('fixErr').textContent=err;$('fixErr').hidden=!err;if(err)return;
+  putFix(editing,{d,m,y})};
+$('fixCancel').onclick=()=>$('fix').close();
+$('fixUndo').onclick=()=>putFix(editing,null);
+$('all').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)openFix(people[tr.dataset.i])});
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 
 /* ---------- greetings ---------- */
@@ -321,7 +368,7 @@ for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{mode=b.da
 $('pages').addEventListener('change',e=>{const i=e.target.dataset.inc;if(i==null)return;const p=$('pages')._up[i];e.target.checked?chosen.add(p.key):chosen.delete(p.key);render()});
 function renderAll(){
   const q=$('q').value.trim();
-  $('all').innerHTML=people.filter(p=>!q||p.display.includes(q)).map(p=>`<tr><td>${esc(p.display)}</td><td>${p.bn!=null?gText(p.bn,true):''}</td><td>${hText(p.h,!!p.h.y)}</td><td>${p.next!=null?hText(heb(p.next))+' ('+gText(p.next,true)+')':''}</td><td>${p.age??''}</td></tr>`).join('');
+  $('all').innerHTML=people.map((p,i)=>[p,i]).filter(([p])=>!q||p.display.includes(q)).map(([p,i])=>`<tr data-i="${i}"><td><button class="nm">${esc(p.display)}</button></td><td>${p.bn!=null?gText(p.bn,true):''}</td><td>${hText(p.h,!!p.h.y)}${p.fixed?` <span class="tag">תוקן</span><span class="was">בקובץ: ${hText(p.orig,!!p.orig.y)}</span>`:''}</td><td>${p.next!=null?hText(heb(p.next))+' ('+gText(p.next,true)+')':''}</td><td>${p.age??''}</td></tr>`).join('');
 }
 $('q').addEventListener('input',renderAll);
 $('win').addEventListener('change',render);
@@ -374,7 +421,7 @@ $('pasteLoad').onclick=()=>{const {out,bad}=parsePaste($('pasteTxt').value);if(!
   ls.set('bt-data',JSON.stringify({rows,name:'רשימה מודבקת',map}));$('forget').hidden=false;$('fname').textContent='רשימה מודבקת';
   $('pastePanel').hidden=true;$('pasteTxt').value='';renderMap();build();toast(`נטענו ${people.length} מתנדבים`+(bad?`, ${bad} שורות לא זוהו`:''))};
 function restore(){try{const d=JSON.parse(ls.get('bt-data')||'null');if(!d||!d.rows?.length)return false;rows=d.rows;headers=Object.keys(rows[0]);isSample=false;if(d.map)map=d.map;else guess();$('fname').textContent=d.name||'';$('forget').hidden=false;return true}catch(e){return false}}
-$('forget').onclick=()=>{try{localStorage.removeItem('bt-data');localStorage.removeItem('bt-sex')}catch(e){}isSample=true;$('forget').hidden=true;$('fname').textContent='או גרירת הקובץ לכאן';sample();renderMap();build();toast('הנתונים נמחקו מהמכשיר')};
+$('forget').onclick=()=>{try{localStorage.removeItem('bt-data');localStorage.removeItem('bt-sex');if(getFix().length&&confirm('למחוק גם את תיקוני התאריכים?\nאישור = מחיקה, ביטול = התיקונים יישמרו לפעם הבאה.'))localStorage.removeItem('bt-fix')}catch(e){}isSample=true;$('forget').hidden=true;$('fname').textContent='או גרירת הקובץ לכאן';sample();renderMap();build();toast('הנתונים נמחקו מהמכשיר')};
 fillTpl();if(!restore())sample();renderMap();build();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
